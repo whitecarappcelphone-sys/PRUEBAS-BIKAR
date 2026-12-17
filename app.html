@@ -1603,7 +1603,8 @@
     const viajesAvisados = new Set();
     let map, geocoder, autocompleteService, placesService, directionsService, directionsRenderer;
     let tokenOrigen = null, tokenDestino = null, marcadorOrigen = null, marcadorDestino = null, infoOrigen = null;
-    let marcadorAutoBikar = null;
+    const URL_AUTO_BIKAR_IMG = 'https://i.imgur.com/YeYIqfD.png';
+    let marcadoresAutosBikar = [];
     let popupDir = null, popupSub = null;
     const timers = { origen:null, destino:null, favorito:null };
     const cacheDir = new Map();
@@ -1854,72 +1855,60 @@
         return { url: pinDestinoURL(), scaledSize: new google.maps.Size(58, 70), anchor: new google.maps.Point(29, 68) };
       } catch(e){ return null; }
     }
-    function autoBikarURL(rot){
-      const r = Number.isFinite(Number(rot)) ? Number(rot) : -18;
-      const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='132' height='76' viewBox='0 0 132 76'>"
-        + "<ellipse cx='66' cy='42' rx='52' ry='24' fill='rgba(0,0,0,0.32)'/>"
-        + "<g transform='rotate(" + r + " 66 38)'>"
-        + "<rect x='14' y='14' width='104' height='48' rx='21' fill='#22262C' stroke='#0A0C0E' stroke-width='2'/>"
-        + "<rect x='18' y='18' width='96' height='40' rx='18' fill='#4C5158'/>"
-        + "<rect x='22' y='22' width='88' height='32' rx='14' fill='#63686F'/>"
-        + "<path d='M78 24 L92 24 Q96 24 96 32 L96 44 Q96 52 92 52 L78 52 Z' fill='#0E1216'/>"
-        + "<path d='M18 28 L26 24 L30 24 L30 52 L26 52 L18 48 Z' fill='#0A0C0E'/>"
-        + "<rect x='24' y='27' width='46' height='7' rx='3.5' fill='#12161B'/>"
-        + "<rect x='24' y='42' width='46' height='7' rx='3.5' fill='#12161B'/>"
-        + "<rect x='34' y='25' width='36' height='26' rx='4' fill='#7E848D'/>"
-        + "<rect x='40' y='30' width='24' height='16' rx='3.5' fill='#08090B'/>"
-        + "<text x='52' y='41.5' font-family='Arial,Helvetica,sans-serif' font-size='9' font-weight='900' fill='#FFFFFF' text-anchor='middle' letter-spacing='0.6'>BIKAR</text>"
-        + "<ellipse cx='112' cy='29' rx='4.4' ry='2.4' fill='#E8EEF4'/>"
-        + "<ellipse cx='112' cy='47' rx='4.4' ry='2.4' fill='#E8EEF4'/>"
-        + "<ellipse cx='14.5' cy='29' rx='2.2' ry='2.2' fill='#C0392B'/>"
-        + "<ellipse cx='14.5' cy='47' rx='2.2' ry='2.2' fill='#C0392B'/>"
-        + "<rect x='58' y='11.5' width='11' height='6' rx='2' fill='#2A2E34' stroke='#0A0C0E' stroke-width='1.4'/>"
-        + "<rect x='58' y='58.5' width='11' height='6' rx='2' fill='#2A2E34' stroke='#0A0C0E' stroke-width='1.4'/>"
-        + "</g></svg>";
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
-    function iconoAutoPro(rot){
+    function iconoAutoPro(){
       try {
-        return { url: autoBikarURL(rot), scaledSize: new google.maps.Size(74, 43), anchor: new google.maps.Point(37, 21) };
+        return { url: URL_AUTO_BIKAR_IMG, scaledSize: new google.maps.Size(52, 52), anchor: new google.maps.Point(26, 26) };
       } catch(e){ return null; }
     }
     function actualizarIconosMapaPro(){
       try {
         if (marcadorOrigen && iconoOrigenPro()) marcadorOrigen.setIcon(iconoOrigenPro());
         if (marcadorDestino && iconoDestinoPro()) marcadorDestino.setIcon(iconoDestinoPro());
-        if (marcadorAutoBikar) {
-          const rot = marcadorAutoBikar.get('rotBikar');
-          marcadorAutoBikar.setIcon(iconoAutoPro(rot !== undefined ? rot : -18));
+        const ic = iconoAutoPro();
+        if (ic) marcadoresAutosBikar.forEach((m) => { try { m.setIcon(ic); } catch(e){} });
+      } catch(e){}
+    }
+    function limpiarAutosBikar(){
+      try {
+        marcadoresAutosBikar.forEach((m) => { try { m.setMap(null); } catch(e){} });
+      } catch(e){}
+      marcadoresAutosBikar = [];
+    }
+    function mostrarAutosPorCantidad(n){
+      try {
+        limpiarAutosBikar();
+        if (!map || !origen) return;
+        const total = Math.max(0, Math.min(60, Number(n) || 0));
+        if (!total) return;
+        const base = new google.maps.LatLng(origen.lat, origen.lng);
+        const ic = iconoAutoPro();
+        for (let i = 0; i < total; i++) {
+          const rumbo = (i * 137.5 + 40) % 360;
+          const distM = 350 + (i % 4) * 350 + Math.floor(i / 4) * 220;
+          let pos = base;
+          try { pos = google.maps.geometry.spherical.computeOffset(base, distM, rumbo); } catch(e){}
+          const mk = new google.maps.Marker({
+            position: pos, map: map, icon: ic,
+            zIndex: 30, clickable: false, optimized: false, title: 'Conductor disponible'
+          });
+          marcadoresAutosBikar.push(mk);
         }
       } catch(e){}
     }
-    function mostrarAutoBikarEnRuta(res){
+    async function mostrarAutosConductoresActivos(){
       try {
-        if (!res || !res.routes || !res.routes[0] || !res.routes[0].overview_path) return;
-        const path = res.routes[0].overview_path;
-        if (!path || path.length < 2 || !map) return;
-        const mid = Math.floor(path.length / 2);
-        const pA = path[Math.max(0, mid - 1)];
-        const pB = path[Math.min(path.length - 1, mid + 1)];
-        const pos = path[mid];
-        let heading = -18;
-        try { heading = google.maps.geometry.spherical.computeHeading(pA, pB); } catch(e){}
-        const rot = heading - 90;
-        if (!marcadorAutoBikar) {
-          marcadorAutoBikar = new google.maps.Marker({
-            position: pos, map: map, icon: iconoAutoPro(rot),
-            zIndex: 30, clickable: false, optimized: false, title: 'BIKAR'
-          });
-        } else {
-          marcadorAutoBikar.setPosition(pos);
-          marcadorAutoBikar.setIcon(iconoAutoPro(rot));
-        }
-        try { marcadorAutoBikar.set('rotBikar', rot); } catch(e){}
+        if (typeof obtenerConductoresActivos !== 'function') return;
+        const conteo = await obtenerConductoresActivos();
+        let total = 0;
+        try { Object.keys(conteo || {}).forEach((k) => { total += Number(conteo[k]) || 0; }); } catch(e){}
+        mostrarAutosPorCantidad(total);
       } catch(e){}
+    }
+    function mostrarAutoBikarEnRuta(){
+      try { mostrarAutosConductoresActivos(); } catch(e){}
     }
     function ocultarAutoBikar(){
-      try { if (marcadorAutoBikar) marcadorAutoBikar.setMap(null); } catch(e){}
-      marcadorAutoBikar = null;
+      try { limpiarAutosBikar(); } catch(e){}
     }
     function iconoMarcador(color) {
       try {
@@ -2151,7 +2140,7 @@
           distanciaKm = google.maps.geometry.spherical.computeDistanceBetween(
             new google.maps.LatLng(origen), new google.maps.LatLng(destino)) / 1000;
           duracionMin = Math.max(3, Math.round(distanciaKm * 2.5));
-          try { if (marcadorAutoBikar) ocultarAutoBikar(); } catch(e){}
+          try { ocultarAutoBikar(); } catch(e){}
         }
         const desde = Math.min.apply(null, CATALOGO.map(tarifaDe));
         statusPasajero.innerHTML = '<b style="color:var(--primary-color)">' + distanciaKm.toFixed(1) +
@@ -3776,14 +3765,13 @@
     tabPagos.addEventListener('click', () => cambiarVista('pagos'));
     filtroPeriodo.addEventListener('change', renderizarHistorial);
     $('btn-descargar-historial').addEventListener('click', descargarHistorial);
+    const UMBRAL_FUERA_CIUDAD_KM = 29;
     function ciudadDe(detalle) {
       const partes = String(detalle || '').split(',').map((x) => x.trim()).filter(Boolean);
       return partes.length ? partes[partes.length - 1].toLowerCase() : '';
     }
     function esViajeFueraCiudad() {
-      const a = ciudadDe(origenDetalle);
-      const b = ciudadDe(destinoDetalle);
-      return !!a && !!b && a !== b;
+      return Number(distanciaKm || 0) > UMBRAL_FUERA_CIUDAD_KM;
     }
     function actualizarAvisoCiudad() {
       const aviso = $('aviso-fuera-ciudad');
