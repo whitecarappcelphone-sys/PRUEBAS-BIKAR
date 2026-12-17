@@ -462,6 +462,11 @@
     .pagos-resumen.con-comisiones .pago-comision{grid-column:span 3}
     .pago-comision small{display:block;margin-top:4px;font-size:.6rem;color:var(--muted-text);line-height:1.35}
     @media (prefers-reduced-motion:reduce){.modal-nueva,.modal-nueva .modal-bikar-dialog,.modal-nueva .direccion-fila,.menu-subservicios,.menu-subservicios .menu-perfil-item,.servicio-presentacion-imagen{animation:none!important}}
+    /* ============================================================
+       BIKAR · MODO COMPACTO (textos y contenedores más pequeños)
+       Pasajero y conductor. Solo tamaños: colores y lógica intactos.
+       ============================================================ */
+    /* Barra superior */
     .perfil-superior{width:40px;height:40px}
     .btn-theme-toggle{width:40px;height:40px}
     .btn-theme-toggle svg{width:17px;height:17px}
@@ -479,6 +484,7 @@
     .menu-perfil-item .mi-ico{width:19px;height:19px}
     .menu-perfil-item .mi-ico svg{width:11px;height:11px}
     .menu-subservicios .menu-perfil-item{font-size:.62rem}
+    /* Paneles de pasajero y conductor */
     .ui-panel{bottom:calc(16px + env(safe-area-inset-bottom));max-width:380px;padding:16px 15px 15px;border-radius:20px}
     .ui-panel::before{margin:-18px 14% 5px}
     .panel-title{font-size:1.12rem;margin-bottom:4px}
@@ -492,6 +498,7 @@
     .sugerencia-item{padding:9px 12px;gap:8px}
     .sugerencia-principal{font-size:.78rem}
     .sugerencia-detalle{font-size:.66rem}
+    /* Avisos, bloqueo por viaje activo y comercio */
     .aviso-push{padding:9px;gap:9px;margin:0 0 10px;border-radius:14px}
     .aviso-push-icono{width:32px;height:32px;border-radius:10px}
     .aviso-push-icono svg{width:16px;height:16px}
@@ -504,6 +511,7 @@
     .viaje-bloqueo-txt{font-size:.7rem;margin-bottom:8px}
     .btn-ir-seguimiento,.btn-cancelar-viaje{padding:7px 14px;font-size:.72rem}
     .comercio-info{padding:8px 10px;font-size:.72rem}
+    /* Panel de servicios (pasajero) */
     #panel-servicios{padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
     @media (max-width:480px){#panel-servicios{padding:16px 14px calc(16px + env(safe-area-inset-bottom))}}
     .servicios-titulo{font-size:1.06rem}
@@ -530,6 +538,7 @@
     .servicios-footer{margin-top:10px;padding-top:10px}
     .servicios-footer .btn-main{padding:13px 40px 13px 16px}
     .servicios-leyenda{margin-top:8px;font-size:.64rem}
+    /* Panel del conductor (solicitudes de viaje) */
     #contenedor-solicitudes{gap:9px}
     .tarjeta-viaje{padding:12px 12px 12px 15px;border-radius:16px}
     .tarjeta-viaje::before{top:12px;bottom:12px;width:3px}
@@ -570,6 +579,7 @@
     .conductor-inactivo-tit{font-size:.84rem}
     .conductor-inactivo-sub{font-size:.7rem}
     .cargando{padding:16px;font-size:.76rem}
+    /* Ventanas: perfil, vehículo, historial, favoritos, servicios */
     .modal-bikar-dialog{padding:16px 14px 14px;border-radius:20px}
     .modal-bikar-cerrar{top:11px;right:11px;width:27px;height:27px}
     .modal-kicker{font-size:.54rem}
@@ -599,8 +609,15 @@
     .direccion-icono{width:28px;height:28px}
     .direccion-textos strong{font-size:.74rem}
     .direccion-textos small{font-size:.62rem}
+    /* Mensaje flotante */
     #toast{padding:10px 16px;gap:8px;font-size:.8rem;border-radius:12px}
     #toast .toast-icon{width:21px;height:21px;font-size:.72rem}
+    /* ============================================================
+       BIKAR · BÚSQUEDA DE DESTINO (pasajero)
+       Al escribir el destino el panel sube y queda justo encima del
+       teclado; las sugerencias aparecen ARRIBA del campo en su propia
+       tarjeta, con la mejor sugerencia más cerca del dedo.
+       ============================================================ */
     body.buscando-destino #ui-pasajero{bottom:max(calc(var(--dx-teclado, 0px) + 10px), calc(16px + env(safe-area-inset-bottom)));overflow:visible;max-height:none}
     body.buscando-destino #status-text-pasajero,
     body.buscando-destino #btn-pedir-viaje,
@@ -627,6 +644,9 @@
     body.buscando-destino #sugerencias-destino .sugerencia-detalle{font-size:.68rem}
     body.buscando-destino #sugerencias-destino .powered-google{flex-shrink:0;border-top:0;padding:2px 10px}
     @keyframes dxSugIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+    /* ============================================================
+       BIKAR · MÉTODOS DE PAGO (el pasajero elige · el conductor configura)
+       ============================================================ */
     .metodo-pago-box{margin-bottom:10px;padding:10px;border-radius:14px;background:var(--field-bg);border:1px solid var(--field-border);animation:cardPop .3s ease both}
     .metodo-pago-titulo{display:block;margin-bottom:7px;font-size:.58rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--primary-color)}
     .metodo-pago-opciones{display:flex;gap:8px}
@@ -657,9 +677,11 @@
     .mpc-billetera .mpc-b-quitar{flex-shrink:0;width:30px;height:30px;border-radius:9px;border:1px solid var(--field-border);background:transparent;color:var(--muted-text);cursor:pointer}
     .mpc-billetera .mpc-b-quitar:hover{color:#ef4444;border-color:rgba(239,68,68,.5)}
     .mpc-form-billetera{padding:10px;border-radius:12px;border:1px dashed rgba(71,133,168,.45)}
+    /* Rechazar pequeño junto al precio (tarjetas de solicitud del conductor) */
     .viaje-header-der{display:flex;align-items:center;gap:8px;flex-shrink:0}
     .btn-rechazar.btn-rechazar-mini{width:auto;height:26px;margin:0;padding:0 8px;gap:4px;border-radius:999px;font-size:.6rem;font-weight:800;letter-spacing:.02em;flex-shrink:0}
     .btn-rechazar.btn-rechazar-mini svg{width:11px;height:11px}
+    /* Viajes disponibles (viajes rechazados que el conductor puede retomar) */
     .disp-lista{display:flex;flex-direction:column;gap:9px;padding:2px 4px 6px 2px}
     .disp-card{position:relative;padding:11px 12px 11px 15px;border-radius:14px;background:var(--field-bg);border:1px solid var(--field-border);overflow:hidden;animation:cardPop .35s cubic-bezier(.2,.8,.2,1) both}
     .disp-card::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:linear-gradient(180deg,var(--primary-color),var(--deep-blue))}
@@ -683,7 +705,11 @@
     .disp-pill.ok{color:#4785A8;border-color:rgba(71,133,168,.45);background:rgba(71,133,168,.12)}
     .disp-pill.rechazado{color:#ef4444;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
     .disp-pill.cancelado{color:#d68b1f;border-color:rgba(214,139,31,.45);background:rgba(214,139,31,.12)}
+    /* Perfil del conductor: aceptar o no viajes con mascota */
     .btn-mini.mascotas-no{color:var(--muted-text);background:var(--field-bg);border-color:var(--field-border)}
+    /* ============================================================
+       BIKAR · MI BILLETERA (demostración · espacio para integración)
+       ============================================================ */
     #modal-billetera-bikar .modal-bikar-dialog{width:min(100%,420px)}
     .wallet-card{position:relative;overflow:hidden;border-radius:20px;padding:18px;margin:4px 0 14px;color:#fff;
       background:linear-gradient(135deg,#2F6079 0%,#4785A8 55%,#5B9CBF 100%);
@@ -735,6 +761,9 @@
     .wallet-aviso svg{flex-shrink:0;width:15px;height:15px;color:var(--primary-color);margin-top:1px}
     .wallet-aviso div{font-size:.64rem;line-height:1.45;color:var(--muted-text)}
     .wallet-aviso b{color:var(--text-color)}
+    /* ============================================================
+       BIKAR · PERIODO DE GRATUIDAD EN EL PERFIL
+       ============================================================ */
     .perfil-gratuito{margin:2px 0 14px;padding:13px 14px;border-radius:16px;
       background:linear-gradient(135deg,rgba(71,133,168,.16),rgba(71,133,168,.06));
       border:1px solid rgba(71,133,168,.42);box-shadow:inset 0 1px 0 var(--glass-highlight);animation:cardPop .4s ease both}
@@ -756,6 +785,7 @@
     .pg-nota b{color:var(--primary-color)}
     .pg-gratis .pg-insignia{background:rgba(71,133,168,.22)}
     .pg-vencido .pg-insignia{background:rgba(214,139,31,.16);border-color:rgba(214,139,31,.5);color:#d68b1f}
+    /* PARADAS ADICIONALES */
     .paradas-box{margin-bottom:10px;padding:10px;border-radius:14px;background:var(--field-bg);border:1px solid var(--field-border)}
     .paradas-titulo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
     .paradas-titulo span{font-size:.58rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--primary-color)}
@@ -765,6 +795,7 @@
     .parada-campo input{width:100%;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--field-border);
       background:var(--glass-bg-strong);color:var(--text-color);font-size:.76rem;outline:none}
     .parada-campo input:focus{border-color:var(--primary-color)}
+    /* Se abren hacia arriba para que el panel de servicios no las recorte */
     .parada-sugerencias{top:auto;bottom:calc(100% + 4px);max-height:190px;z-index:60;
       box-shadow:0 -12px 30px rgba(0,0,0,.35)}
     .parada-sugerencias .sugerencia-item{padding:8px 10px;gap:8px}
@@ -779,6 +810,7 @@
     .paradas-total{margin-top:7px;font-size:.66rem;font-weight:800;color:var(--text-color);display:none}
     .paradas-total.visible{display:block}
     .paradas-total b{color:var(--primary-color)}
+    /* AVISO DE TRÁFICO / DEMANDA (tarifas dinámicas) */
     .aviso-demanda{display:none;align-items:center;gap:7px;padding:7px 10px;border-radius:11px;margin-bottom:9px;
       background:rgba(71,133,168,.10);border:1px solid rgba(71,133,168,.32);text-align:left}
     .aviso-demanda.visible{display:flex}
@@ -786,12 +818,14 @@
     .aviso-demanda span{font-size:.64rem;font-weight:700;line-height:1.35;color:var(--text-color)}
     .aviso-demanda.alta{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.45)}
     .aviso-demanda.alta svg{color:#f59e0b}
+    /* AVISO FUERA DE LA CIUDAD / PEAJE */
     .aviso-ciudad{display:none;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:12px;margin-bottom:9px;
       background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);text-align:left}
     .aviso-ciudad.visible{display:flex}
     .aviso-ciudad svg{flex-shrink:0;width:15px;height:15px;color:#f59e0b;margin-top:1px}
     .aviso-ciudad div{font-size:.66rem;line-height:1.42;color:var(--text-color)}
     .aviso-ciudad b{display:block;color:#f59e0b;font-size:.7rem;margin-bottom:2px}
+    /* BENEFICIOS DEL CONDUCTOR (chips) */
     .beneficios-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
     .beneficio-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
       background:rgba(71,133,168,.12);border:1px solid rgba(71,133,168,.35);color:var(--text-color);
@@ -808,7 +842,9 @@
       font-size:.54rem;font-weight:800;color:#fff;background:#d68b1f;margin-top:1px}
     .parada-viaje-linea .ptxt{flex:1;min-width:0;font-size:.72rem;font-weight:700;line-height:1.3;word-break:break-word}
     .parada-viaje-linea .ptxt small{display:block;font-size:.58rem;font-weight:600;color:var(--muted-text)}
+    /* MODAL BENEFICIOS */
     #modal-beneficios .modal-bikar-dialog{width:min(100%,400px)}
+    /* DETALLE DEL INGRESO */
     .detalle-ingreso{margin-top:10px}
     .di-ruta{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
     .di-punto{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:12px;background:var(--field-bg);border:1px solid var(--field-border)}
@@ -825,6 +861,9 @@
     .di-linea.descuento b{color:#10b981}
     .pago-fila{cursor:pointer}
     .pago-fila:active{transform:scale(.995)}
+    /* ============================================================
+       BIKAR · VIDEO DE PRESENTACIÓN DEL SERVICIO (pantalla completa)
+       ============================================================ */
     #modal-video-servicio{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(6,12,18,.94);
       -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:0;animation:videoFade .32s ease both}
     #modal-video-servicio.oculto{display:none!important}
@@ -837,6 +876,9 @@
     .video-servicio-cerrar:hover{filter:brightness(1.12);transform:rotate(90deg)}
     @keyframes videoFade{from{opacity:0}to{opacity:1}}
     @keyframes videoZoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+    /* ============================================================
+       BIKAR · FORMULARIO DE ENVÍO (seguridad y responsabilidad)
+       ============================================================ */
     #modal-envio-form{position:fixed;inset:0;z-index:7200;display:flex;align-items:flex-end;justify-content:center;padding:16px;
       background:rgba(8,22,34,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:fadeIn .22s ease both}
     #modal-envio-form.oculto{display:none!important}
@@ -872,6 +914,7 @@
     .envio-error{font-size:.7rem;color:#e74c3c;font-weight:700;margin:-4px 0 8px;display:none}
     .envio-error.visible{display:block}
     @keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
+    /* Aviso de envío dentro del panel de servicios (pasajero) */
     .envio-resumen{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:12px;margin-bottom:9px;
       background:rgba(71,133,168,.10);border:1px solid rgba(71,133,168,.30);font-size:.68rem;line-height:1.4;text-align:left}
     .envio-resumen svg{width:15px;height:15px;flex-shrink:0;color:var(--primary-color);margin-top:1px}
@@ -1057,12 +1100,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <div><b>Viaje fuera de la ciudad</b>El recorrido sale de tu ciudad. Los <b>peajes corren por cuenta del pasajero</b> y se pagan aparte de la tarifa.</div>
       </div>
+      <!-- PARADAS ADICIONALES (+20% de la tarifa por cada una) -->
       <div id="paradas-box" class="paradas-box oculto">
         <div class="paradas-titulo"><span>Paradas adicionales</span><small>Cada parada +20%</small></div>
         <div id="paradas-lista"></div>
         <button type="button" class="paradas-agregar" id="btn-agregar-parada">+ Añadir parada</button>
         <div class="paradas-total" id="paradas-total"></div>
       </div>
+      <!-- MÉTODO DE PAGO DEL PASAJERO (aparece al elegir un servicio) -->
       <div id="metodo-pago-pasajero" class="metodo-pago-box oculto">
         <span class="metodo-pago-titulo">Método de pago</span>
         <div class="metodo-pago-opciones">
@@ -1245,6 +1290,7 @@
       </div>
     </div>
   </div>
+  <!-- MÉTODOS DE PAGO DEL CONDUCTOR (obligatorio para las cuentas que aún no los tienen) -->
   <div id="modal-metodos-pago" class="modal-bikar oculto" role="dialog" aria-modal="true" aria-labelledby="metodos-pago-titulo">
     <div class="modal-bikar-dialog modal-pequena">
       <button type="button" class="modal-bikar-cerrar oculto" id="cerrar-modal-metodos-pago" aria-label="Cerrar">×</button>
@@ -1285,6 +1331,7 @@
       </div>
     </div>
   </div>
+  <!-- VIAJES DISPONIBLES (CONDUCTOR): viajes rechazados que se pueden retomar si siguen activos -->
   <div id="modal-disponibles" class="modal-bikar oculto" role="dialog" aria-modal="true" aria-labelledby="disponibles-titulo">
     <div class="modal-bikar-dialog" style="height:min(620px,100%)">
       <button type="button" class="modal-bikar-cerrar" id="cerrar-modal-disponibles" aria-label="Cerrar">×</button>
@@ -1294,6 +1341,7 @@
       <div class="modal-bikar-scroll" id="disponibles-lista" style="flex:1;min-height:0"></div>
     </div>
   </div>
+  <!-- MI BILLETERA BIKAR (demostración · espacio para la integración real) -->
   <div id="modal-billetera-bikar" class="modal-bikar oculto" role="dialog" aria-modal="true" aria-labelledby="billetera-bikar-titulo">
     <div class="modal-bikar-dialog">
       <button type="button" class="modal-bikar-cerrar" id="cerrar-billetera-bikar" aria-label="Cerrar">×</button>
@@ -1389,6 +1437,7 @@
       </div>
     </div>
   </div>
+  <!-- BENEFICIOS DEL VEHÍCULO (conductor) -->
   <div id="modal-beneficios" class="modal-bikar oculto" role="dialog" aria-modal="true" aria-labelledby="beneficios-titulo">
     <div class="modal-bikar-dialog">
       <button type="button" class="modal-bikar-cerrar" id="cerrar-modal-beneficios" aria-label="Cerrar">×</button>
@@ -1399,6 +1448,7 @@
       <button type="button" class="btn-main" id="guardar-beneficios" style="margin-top:14px">Guardar beneficios</button>
     </div>
   </div>
+  <!-- DETALLE DE UN INGRESO -->
   <div id="modal-detalle-ingreso" class="modal-bikar oculto" role="dialog" aria-modal="true" aria-labelledby="detalle-ingreso-titulo">
     <div class="modal-bikar-dialog">
       <button type="button" class="modal-bikar-cerrar" id="cerrar-detalle-ingreso" aria-label="Cerrar">×</button>
@@ -1407,12 +1457,14 @@
       <div class="modal-bikar-scroll" id="detalle-ingreso-cuerpo"></div>
     </div>
   </div>
+  <!-- VIDEO DE PRESENTACIÓN DEL SERVICIO (pantalla completa) -->
   <div id="modal-video-servicio" class="oculto" role="dialog" aria-modal="true" aria-label="Video del servicio BIKAR">
     <div class="video-servicio-caja">
       <video id="video-servicio" src="" autoplay loop muted playsinline preload="auto"></video>
       <button type="button" class="video-servicio-cerrar" id="cerrar-video-servicio" aria-label="Cerrar video">✕</button>
     </div>
   </div>
+  <!-- FORMULARIO DE ENVÍO (BIKAR ENVÍOS) -->
   <div id="modal-envio-form" class="oculto" role="dialog" aria-modal="true" aria-labelledby="envio-titulo">
     <div class="envio-dialog">
       <button type="button" class="envio-cerrar" id="cerrar-envio-form" aria-label="Cerrar formulario de envío">✕</button>
@@ -1462,6 +1514,9 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlkc3dqemJycG5lb3JkYXRrcWFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3OTM2MjMsImV4cCI6MjEwNDM2OTYyM30.GmPqlWn3_EZTy23Oziw_N4DuoKDVAhqr6YHnlKBB2Gw";
     const db = (window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null);
     const URL_AYUDA = "https://whitecarappcelphone-sys.github.io/AYUDA-BIKAR/";
+    /* ---- Notificaciones push (Web Push) ----
+       1) Genera las llaves con:  npx web-push generate-vapid-keys
+       2) Pega aquí SOLO la llave PÚBLICA (la privada va en los secretos de Supabase) */
     const URL_SW = "sw.js";
     const VAPID_PUBLIC_KEY = "BGDFHKQ8ZiiHOiWJk47Rw2fFAxjQLayhIowsYPNSb7eAEc85eR78o5AAjiYDoVTWSAP-Q-Ev5kFpembTpP_YObg";
     const K_SESION = "bikar_usuario";
@@ -1474,6 +1529,7 @@
     const MAX_FILAS = 500;
     const VENTANA_ACTIVO_MS = 10 * 60 * 1000;
     const LATIDO_CONDUCTOR_MS = 20000;
+    /* ============ TARIFAS COLOMBIA (PESOS COP $) · Ref. DiDi 2025-2026 menos 2%, redondeadas a la centena ============ */
     const ICONOS = {
       taxi_auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/><path d="M9 7V4h6v3"/></svg>',
       moto_taxi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/><path d="M6 11h4"/></svg>',
@@ -1484,6 +1540,13 @@
       pet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="9.5" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18.5" cy="9.5" r="1.8"/><path d="M8 15.5c.8-2 2.3-3.2 4-3.2s3.2 1.2 4 3.2c.9 2.1-.2 4.2-2.3 4.2-.7 0-1.1-.3-1.7-.3s-1 .3-1.7.3c-2.1 0-3.2-2.1-2.3-4.2z"/><path d="M12 21v-3"/></svg>',
       default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
     };
+    /* ============ TARIFAS EN SOLES PERUANOS (S/) ============
+       - TAXI / AUTO: mínimo S/ 4.50, que cubre 1.3 km y 3.9 min.
+         Fuera de esa base: S/ 0.50 mínimo + extra por km/min.
+         Con congestión o alta demanda se aplica +30%.
+       - MOTO: mínimo S/ 3.00 y S/ 1.30–1.50 por km según tráfico.
+       - TAXI CARGA: mínimo S/ 18.00 y S/ 3.00–5.00 por km según tráfico.
+       - ENVÍOS / PET: se derivan del servicio base (+10% PET, −20% envío). */
     const CATALOGO = [
       { clave:'moto_taxi',     etiqueta:'BIKAR MOTO',    desc:'Económico y ágil · 1 pasajero · Mín. S/ 3.00',
         minTarifa:3.00, porKm:1.30, porKmAlto:1.50, espera:'2 min' },
@@ -1496,6 +1559,7 @@
       { clave:'taxi_carga',    etiqueta:'BIKAR TAXI CARGA', desc:'Carga, bultos y mudanzas · Mín. S/ 18.00',
         minTarifa:18.00, porKm:3.00, porKmAlto:5.00, espera:'6 min' }
     ];
+    /* Tráfico y alta demanda (hora punta). Ajusta la tarifa automáticamente. */
     function demandaYTrafico() {
       const h = new Date().getHours();
       const punta = (h >= 7 && h < 9) || (h >= 12 && h < 14) || (h >= 18 && h < 21);
@@ -1516,6 +1580,7 @@
       c = c.replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (/moto\s*deliver|delivery|domicili|paqueter|mensajer|reparto|envio/.test(c)) return 'moto_delivery';
       if (/moto\s*taxi|\bmoto\b/.test(c)) return 'moto_taxi';
+      // BIKAR TAXI CARGA se detecta antes que AUTO para que «carga» no lo confunda.
       if (/taxi\s*carga|\bcarga\b|mudanza|camion|furgon|encomienda/.test(c)) return 'taxi_carga';
       if (/bikar\s*auto|particular/.test(c)) return 'auto_particular';
       if (/taxi\s*auto|\bauto\b|\btaxi\b|\bcarro\b|\bcoche\b|sedan/.test(c)) return 'taxi_auto';
@@ -1533,7 +1598,7 @@
         const kmInc = Number(s.kmIncluidos != null ? s.kmIncluidos : 1.3);
         const minInc = Number(s.minIncluidos != null ? s.minIncluidos : 3.9);
         if (dist <= kmInc && min <= minInc) {
-          total = s.minTarifa;
+          total = s.minTarifa;                       // tarifa mínima S/ 4.50
         } else {
           const extraKm = Math.max(0, dist - kmInc);
           const extraMin = Math.max(0, min - minInc);
@@ -1543,8 +1608,8 @@
           );
           total = s.minTarifa + extra;
         }
-        if (dem.punta) total *= dem.factor;
-        total = Math.max(s.minTarifa, total);
+        if (dem.punta) total *= dem.factor;          // +30% con congestión / alta demanda
+        total = Math.max(s.minTarifa, total);        // nunca por debajo de la mínima
       } else if (s.clave === 'moto_taxi') {
         total = Math.max(s.minTarifa, dist * dem.porKmMoto);
       } else if (s.clave === 'taxi_carga') {
@@ -1552,16 +1617,18 @@
       } else {
         total = Math.max(s.minTarifa || 5.40, (s.base || 2.90) + dist * (s.porKm || 1.25));
       }
-      if (s.capacidadPasajeros === 6) total *= 1.30;
-      if (s.conMascota) total *= 1.10;
-      return Math.round(total * 10) / 10;
+      if (s.capacidadPasajeros === 6) total *= 1.30;  // 6 pasajeros: +30%
+      if (s.conMascota) total *= 1.10;               // BIKAR PET: +10%
+      return Math.round(total * 10) / 10;            // redondeo a S/ 0.10
     }
+    /* Moneda oficial de la app: SOLES PERUANOS */
     function formatoMoneda(v) {
       let n = Number(v || 0);
       if (!isFinite(n)) n = 0;
-      if (n >= 2000) n = n / 1000;
+      if (n >= 2000) n = n / 1000; // registros antiguos guardados en otra moneda
       return 'S/ ' + n.toFixed(2);
     }
+    /* Tarifa de la opción «Envío»: 20% menos que la tarifa normal del servicio */
     function tarifaEnvio(s) {
       const normal = tarifaDe(s);
       return Math.max(0.5, Math.round(normal * 0.80 * 10) / 10);
@@ -1579,18 +1646,18 @@
     let seqViajes = 0;
     let sesionYaVerificada = false, vistaHistorial = 'servicios', historialViajes = [], historialCargando = false;
     let capacidadConductor = null, recurrentesMostrados = false, secuenciaRecurrentes = 0;
-    let aceptaMascotasConductor = false;
-    let aceptaEnviosConductor = false;
-    let envioSolicitud = null;
-    let paradasServicio = [];
-    let paradasCoords = [];
-    let beneficiosConductor = {};
-    let beneficiosConfigurado = false;
-    let timerGratuito = null;
-    let pagosPorOpcion = {};
-    let metodoPagoSeleccionado = null;
+    let aceptaMascotasConductor = false; // true si el vehículo del conductor está registrado como «Acepta mascotas»
+    let aceptaEnviosConductor = false;   // true si el conductor acepta envíos (cualquier tipo de servicio)
+    let envioSolicitud = null;           // datos del formulario de envío elegido por el pasajero
+    let paradasServicio = [];            // direcciones de las paradas adicionales (+20% cada una)
+    let paradasCoords = [];              // coordenadas elegidas en Google para cada parada
+    let beneficiosConductor = {};        // beneficios del vehículo (checklist)
+    let beneficiosConfigurado = false;   // el conductor ya respondió el checklist
+    let timerGratuito = null;            // contador regresivo del perfil
+    let pagosPorOpcion = {};              // por opción de servicio: conductores activos que aceptan efectivo / billetera
+    let metodoPagoSeleccionado = null;    // método elegido por el pasajero: 'efectivo' | 'billetera'
     let pagoConductor = { efectivo: true, billetera: false, nombre: '', numero: '', qr: '', configurado: false, columnas: false };
-    let filaPagoConductor = null;
+    let filaPagoConductor = null;         // fila de 'conductores' del conductor en sesión
     let favoritoBorrador = null, tokenFavorito = null, destinoGuardadoPendiente = null;
     let servicioConductorListo = false, secuenciaDireccionGuardada = 0;
     let swRegistro = null, swListenerOk = false;
@@ -1603,8 +1670,6 @@
     const viajesAvisados = new Set();
     let map, geocoder, autocompleteService, placesService, directionsService, directionsRenderer;
     let tokenOrigen = null, tokenDestino = null, marcadorOrigen = null, marcadorDestino = null, infoOrigen = null;
-    const URL_AUTO_BIKAR_IMG = 'https://i.imgur.com/YeYIqfD.png';
-    let marcadoresAutosBikar = [];
     let popupDir = null, popupSub = null;
     const timers = { origen:null, destino:null, favorito:null };
     const cacheDir = new Map();
@@ -1696,15 +1761,19 @@
     }
     const claveOpcionServicio = (clave, capacidad) => clave + (capacidad === 6 ? '_6_pasajeros' : '');
     const viajeDeSeisPasajeros = (v) => capacidadPasajerosDe(v) === 6;
+    /* ---- MASCOTAS: «BIKAR TAXI · Con mascota» (conductores que marcaron «¿Acepta Mascotas? Sí» al registrarse) ---- */
     const OPCION_MASCOTA = 'taxi_auto_mascota';
     const aceptaMascotasDe = (...fuentes) => fuentes.some((f) => f && typeof f === 'object' &&
       (f.pet_friendly === true || f.pet_friendly === 'true' || f.acepta_mascotas === true || f.acepta_mascotas === 'true'));
+    /* ---- ENVÍOS: cualquier conductor, sin importar su tipo de servicio, puede aceptar envíos ---- */
     const aceptaEnviosDe = (...fuentes) => fuentes.some((f) => f && typeof f === 'object' &&
       (f.acepta_envios === true || f.acepta_envios === 'true' || f.envios === true || f.envios === 'true'));
     const OPCION_ENVIOS = 'envios';
     const envioDeViaje = (v) => !!v && (v.categoria_envio != null || v.detalle_envio != null || /env[ií]o/i.test(String(v.nombre_servicio || '')) || normalizarClaveServicio(v.tipo_servicio || v.nombre_servicio) === 'moto_delivery');
     const viajeConMascota = (v) => !!v && (v.con_mascota === true || /mascota|\bpet\b/i.test(String(v.nombre_servicio || '')));
+    /* ---- MÉTODOS DE PAGO: el pasajero elige Efectivo o Billetera digital; solo lo reciben conductores que lo aceptan ---- */
     const ETIQUETA_PAGO = { efectivo: '💵 Efectivo', billetera: '📱 Billetera digital' };
+    // Lista de billeteras del conductor (columna 'billeteras'; si no existe, la billetera única de las columnas anteriores)
     function billeterasDe(c) {
       let lista = [];
       let b = c && c.billeteras;
@@ -1759,169 +1828,76 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('visible'), 2600);
     }
-    /* ============================================================
-       BIKAR · MAPA PROFESIONAL — Estilos + marcadores (único cambio visual)
-       Claro: fondo crema, manzanas beige, vías blancas (referencia clara).
-       Oscuro: fondo negro, vías grises (referencia oscura).
-       Ruta azul #2E7CBF · Origen persona · Destino bandera · Auto BIKAR cenital.
-       No toca estructura, lógica ni funcionamiento del resto del archivo.
-       ============================================================ */
-    const COLOR_RUTA_BIKAR = '#2E7CBF';
+    /* ============================ MAPA ============================ */
+    /* Estilo CLARO tipo BIKAR: manzanas crema/beige, calles blancas, parques suaves y agua celeste */
     const ESTILO_CLARO = [
-      {elementType:'geometry',stylers:[{color:'#F2EFE9'}]},
+      {elementType:'geometry',stylers:[{color:'#f6f3ec'}]},
       {elementType:'labels.icon',stylers:[{visibility:'off'}]},
-      {elementType:'labels.text.fill',stylers:[{color:'#8B8B8B'}]},
-      {elementType:'labels.text.stroke',stylers:[{color:'#F2EFE9'},{weight:3}]},
-      {featureType:'administrative',elementType:'geometry.stroke',stylers:[{color:'#D8D1C2'}]},
-      {featureType:'administrative.land_parcel',elementType:'geometry.stroke',stylers:[{color:'#D8D1C2'}]},
-      {featureType:'landscape',elementType:'geometry',stylers:[{color:'#ECE6D7'}]},
-      {featureType:'landscape.man_made',elementType:'geometry',stylers:[{color:'#E9E2D1'}]},
-      {featureType:'landscape.natural',elementType:'geometry',stylers:[{color:'#ECE6D7'}]},
-      {featureType:'poi',elementType:'geometry',stylers:[{color:'#E6DECC'}]},
-      {featureType:'poi',elementType:'labels.text.fill',stylers:[{color:'#9A937F'}]},
-      {featureType:'poi.park',elementType:'geometry',stylers:[{color:'#C6E7B8'}]},
-      {featureType:'poi.park',elementType:'labels.text.fill',stylers:[{color:'#7AA184'}]},
-      {featureType:'road',elementType:'geometry',stylers:[{color:'#FFFFFF'}]},
-      {featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#D4CEBF'}]},
-      {featureType:'road',elementType:'labels.text.fill',stylers:[{color:'#8B8B8B'}]},
-      {featureType:'road.highway',elementType:'geometry',stylers:[{color:'#FFFFFF'}]},
-      {featureType:'road.highway',elementType:'geometry.stroke',stylers:[{color:'#D4CEBF'}]},
-      {featureType:'road.highway.controlled_access',elementType:'geometry',stylers:[{color:'#FFE9B8'}]},
-      {featureType:'road.highway.controlled_access',elementType:'geometry.stroke',stylers:[{color:'#E8D199'}]},
-      {featureType:'transit',elementType:'geometry',stylers:[{color:'#E4DCCB'}]},
-      {featureType:'transit.line',elementType:'geometry',stylers:[{color:'#D4CEBF'}]},
-      {featureType:'water',elementType:'geometry',stylers:[{color:'#B9D9F2'}]},
-      {featureType:'water',elementType:'labels.text.fill',stylers:[{color:'#7AA5C4'}]}
+      {elementType:'labels.text.fill',stylers:[{color:'#9a917f'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#f6f3ec'},{weight:3}]},
+      {featureType:'administrative',elementType:'geometry.stroke',stylers:[{color:'#d9d0bd'}]},
+      {featureType:'landscape.man_made',elementType:'geometry',stylers:[{color:'#efe8d9'}]},
+      {featureType:'landscape.natural',elementType:'geometry',stylers:[{color:'#f3efe4'}]},
+      {featureType:'poi',elementType:'labels.text.fill',stylers:[{color:'#a89e8a'}]},
+      {featureType:'poi.park',elementType:'geometry',stylers:[{color:'#dde8cf'}]},
+      {featureType:'road',elementType:'geometry.fill',stylers:[{color:'#ffffff'}]},
+      {featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#e6dfd0'},{weight:1}]},
+      {featureType:'road.arterial',elementType:'geometry.fill',stylers:[{color:'#ffffff'}]},
+      {featureType:'road.highway',elementType:'geometry.fill',stylers:[{color:'#ffffff'}]},
+      {featureType:'road.highway',elementType:'geometry.stroke',stylers:[{color:'#e8dcc0'}]},
+      {featureType:'transit.line',elementType:'geometry',stylers:[{color:'#eae4d6'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#cfe3ef'}]},
+      {featureType:'water',elementType:'labels.text.fill',stylers:[{color:'#8fb2c9'}]}
     ];
+    /* Estilo OSCURO tipo BIKAR: manzanas casi negras, calles grises y agua profunda */
     const ESTILO_OSCURO = [
-      {elementType:'geometry',stylers:[{color:'#111111'}]},
+      {elementType:'geometry',stylers:[{color:'#0a0a0a'}]},
       {elementType:'labels.icon',stylers:[{visibility:'off'}]},
-      {elementType:'labels.text.fill',stylers:[{color:'#8E8E8E'}]},
-      {elementType:'labels.text.stroke',stylers:[{color:'#111111'},{weight:3}]},
-      {featureType:'administrative',elementType:'geometry.stroke',stylers:[{color:'#3A3A3A'}]},
-      {featureType:'administrative.land_parcel',elementType:'labels.text.fill',stylers:[{color:'#6E6E6E'}]},
-      {featureType:'landscape',elementType:'geometry',stylers:[{color:'#151515'}]},
-      {featureType:'landscape.man_made',elementType:'geometry',stylers:[{color:'#191919'}]},
-      {featureType:'landscape.natural',elementType:'geometry',stylers:[{color:'#151515'}]},
-      {featureType:'poi',elementType:'geometry',stylers:[{color:'#1C1C1C'}]},
-      {featureType:'poi',elementType:'labels.text.fill',stylers:[{color:'#6E6E6E'}]},
-      {featureType:'poi.park',elementType:'geometry',stylers:[{color:'#13201A'}]},
-      {featureType:'road',elementType:'geometry',stylers:[{color:'#2D2D2D'}]},
-      {featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#484848'}]},
-      {featureType:'road',elementType:'labels.text.fill',stylers:[{color:'#7E7E7E'}]},
-      {featureType:'road.arterial',elementType:'geometry',stylers:[{color:'#333333'}]},
-      {featureType:'road.highway',elementType:'geometry',stylers:[{color:'#3E3E3E'}]},
-      {featureType:'road.highway',elementType:'geometry.stroke',stylers:[{color:'#565656'}]},
-      {featureType:'road.highway.controlled_access',elementType:'geometry',stylers:[{color:'#3E3E3E'}]},
-      {featureType:'transit',elementType:'geometry',stylers:[{color:'#1E1E1E'}]},
-      {featureType:'transit.line',elementType:'geometry',stylers:[{color:'#3A3A3A'}]},
-      {featureType:'water',elementType:'geometry',stylers:[{color:'#0B1A26'}]},
-      {featureType:'water',elementType:'labels.text.fill',stylers:[{color:'#4C6E88'}]}
+      {elementType:'labels.text.fill',stylers:[{color:'#8f8f8f'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#0a0a0a'},{weight:3}]},
+      {featureType:'administrative',elementType:'geometry.stroke',stylers:[{color:'#2e2e2e'}]},
+      {featureType:'landscape.man_made',elementType:'geometry',stylers:[{color:'#111111'}]},
+      {featureType:'poi',elementType:'labels.text.fill',stylers:[{color:'#7c7c7c'}]},
+      {featureType:'poi.park',elementType:'geometry',stylers:[{color:'#10150f'}]},
+      {featureType:'road',elementType:'geometry.fill',stylers:[{color:'#3d3d3d'}]},
+      {featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#1c1c1c'}]},
+      {featureType:'road.arterial',elementType:'geometry.fill',stylers:[{color:'#454545'}]},
+      {featureType:'road.highway',elementType:'geometry.fill',stylers:[{color:'#4a4a4a'}]},
+      {featureType:'road.highway',elementType:'geometry.stroke',stylers:[{color:'#242424'}]},
+      {featureType:'transit.line',elementType:'geometry',stylers:[{color:'#262626'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#04070b'}]},
+      {featureType:'water',elementType:'labels.text.fill',stylers:[{color:'#4d6f8a'}]}
     ];
-    const esMapaOscuro = () => document.body.classList.contains('dark-mode');
-    function pinOrigenURL(){
-      const oscuro = esMapaOscuro();
-      const fondo = oscuro ? '#FFFFFF' : '#F5A623';
-      const fig = oscuro ? '#F5A623' : '#FFFFFF';
-      const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='72' height='86' viewBox='0 0 72 86'>"
-        + "<rect x='33' y='60' width='6' height='20' rx='3' fill='#111111'/>"
-        + "<rect x='4' y='4' width='64' height='64' rx='19' fill='" + fondo + "' stroke='#111111' stroke-width='3'/>"
-        + "<circle cx='41' cy='28' r='9' fill='" + fig + "'/>"
-        + "<path d='M26 55 L26 42 Q26 38 30 38 L33 38 L38 27 Q39 24.5 41.2 24.5 Q43.4 24.5 43 27 L39 38 L46 38 Q50 38 50 42 L50 55 Q50 56.5 48.5 56.5 L27.5 56.5 Q26 56.5 26 55 Z' fill='" + fig + "'/>"
-        + "<path d='M30 39 L22 28 Q21 26 23 25 Q25 24 26.2 26 L34 37 Z' fill='" + fig + "'/>"
-        + "</svg>";
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
-    function pinDestinoURL(){
-      const oscuro = esMapaOscuro();
-      const fondo = oscuro ? '#FFFFFF' : '#F5A623';
-      const fig = oscuro ? '#F5A623' : '#FFFFFF';
-      const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='72' height='86' viewBox='0 0 72 86'>"
-        + "<rect x='33' y='60' width='6' height='20' rx='3' fill='#111111'/>"
-        + "<rect x='4' y='4' width='64' height='64' rx='19' fill='" + fondo + "' stroke='#111111' stroke-width='3'/>"
-        + "<rect x='27' y='22' width='5.5' height='30' rx='2.7' fill='" + fig + "'/>"
-        + "<circle cx='29.7' cy='53.5' r='3.4' fill='" + fig + "'/>"
-        + "<path d='M34 24 L50 24 Q54 24 54 28 L54 36 Q54 40 50 40 L34 40 Z' fill='" + fig + "'/>"
-        + "</svg>";
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
-    function iconoOrigenPro(){
-      try {
-        return { url: pinOrigenURL(), scaledSize: new google.maps.Size(58, 70), anchor: new google.maps.Point(29, 68) };
-      } catch(e){ return null; }
-    }
-    function iconoDestinoPro(){
-      try {
-        return { url: pinDestinoURL(), scaledSize: new google.maps.Size(58, 70), anchor: new google.maps.Point(29, 68) };
-      } catch(e){ return null; }
-    }
-    function iconoAutoPro(){
-      try {
-        return { url: URL_AUTO_BIKAR_IMG, scaledSize: new google.maps.Size(52, 52), anchor: new google.maps.Point(26, 26) };
-      } catch(e){ return null; }
-    }
-    function actualizarIconosMapaPro(){
-      try {
-        if (marcadorOrigen && iconoOrigenPro()) marcadorOrigen.setIcon(iconoOrigenPro());
-        if (marcadorDestino && iconoDestinoPro()) marcadorDestino.setIcon(iconoDestinoPro());
-        const ic = iconoAutoPro();
-        if (ic) marcadoresAutosBikar.forEach((m) => { try { m.setIcon(ic); } catch(e){} });
-      } catch(e){}
-    }
-    function limpiarAutosBikar(){
-      try {
-        marcadoresAutosBikar.forEach((m) => { try { m.setMap(null); } catch(e){} });
-      } catch(e){}
-      marcadoresAutosBikar = [];
-    }
-    function mostrarAutosPorCantidad(n){
-      try {
-        limpiarAutosBikar();
-        if (!map || !origen) return;
-        const total = Math.max(0, Math.min(60, Number(n) || 0));
-        if (!total) return;
-        const base = new google.maps.LatLng(origen.lat, origen.lng);
-        const ic = iconoAutoPro();
-        for (let i = 0; i < total; i++) {
-          const rumbo = (i * 137.5 + 40) % 360;
-          const distM = 350 + (i % 4) * 350 + Math.floor(i / 4) * 220;
-          let pos = base;
-          try { pos = google.maps.geometry.spherical.computeOffset(base, distM, rumbo); } catch(e){}
-          const mk = new google.maps.Marker({
-            position: pos, map: map, icon: ic,
-            zIndex: 30, clickable: false, optimized: false, title: 'Conductor disponible'
-          });
-          marcadoresAutosBikar.push(mk);
-        }
-      } catch(e){}
-    }
-    async function mostrarAutosConductoresActivos(){
-      try {
-        if (typeof obtenerConductoresActivos !== 'function') return;
-        const conteo = await obtenerConductoresActivos();
-        let total = 0;
-        try { Object.keys(conteo || {}).forEach((k) => { total += Number(conteo[k]) || 0; }); } catch(e){}
-        mostrarAutosPorCantidad(total);
-      } catch(e){}
-    }
-    function mostrarAutoBikarEnRuta(){
-      try { mostrarAutosConductoresActivos(); } catch(e){}
-    }
-    function ocultarAutoBikar(){
-      try { limpiarAutosBikar(); } catch(e){}
-    }
-    function iconoMarcador(color) {
-      try {
-        const pro = iconoOrigenPro();
-        if (pro) return pro;
-      } catch(e){}
-      return {
-        path: 'M12 2C7.6 2 4 5.6 4 10c0 5.8 8 12 8 12s8-6.2 8-12c0-4.4-3.6-8-8-8z',
-        fillColor: color, fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2,
-        scale: 1.7, anchor: new google.maps.Point(12, 22)
-      };
-    }
     const estiloActual = () => document.body.classList.contains('dark-mode') ? ESTILO_OSCURO : ESTILO_CLARO;
+    /* Color de la ruta según el tema: azul vivo en claro, azul acero apagado en oscuro */
+    const colorRuta = () => document.body.classList.contains('dark-mode') ? '#4E7699' : '#3E80C4';
+    const svgDataUri = (svg) => 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    /* ---- Auto BIKAR (imagen oficial) · un auto por cada conductor disponible activo ---- */
+    const URL_AUTO_BIKAR = 'https://i.imgur.com/YeYIqfD.png';
+    /* ---- Insignias de recogida (pasajero saludando) y destino (bandera) ----
+       Claro: cuadro naranja con ícono blanco y borde oscuro.
+       Oscuro: cuadro blanco con ícono naranja. Ambos con tallo y sombra suave. */
+    function iconoInsignia(tipo) {
+      const oscuro = document.body.classList.contains('dark-mode');
+      const fondo = oscuro ? '#ffffff' : '#F6A31C';
+      const borde = oscuro ? '#ffffff' : '#141414';
+      const tinta = oscuro ? '#F6A31C' : '#ffffff';
+      const tallo = oscuro ? '#20303f' : '#171f28';
+      const dibujo = tipo === 'destino'
+        ? '<path d="M18.6 12.4v23.2" fill="none" stroke="' + tinta + '" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<path d="M20.4 13.6c3.6-2.2 7.2 2 10.8 0.2v11.6c-3.6 2.2-7.2-2-10.8-0.2z" fill="' + tinta + '"/>'
+        : '<circle cx="27.2" cy="15.4" r="5" fill="' + tinta + '"/>' +
+          '<path d="M20.8 25.2c-3.4-1.4-5.9-4.6-6.8-8.6" fill="none" stroke="' + tinta + '" stroke-width="4.4" stroke-linecap="round"/>' +
+          '<circle cx="13.4" cy="14.4" r="2.9" fill="' + tinta + '"/>' +
+          '<rect x="20.6" y="22.6" width="12.6" height="13.6" rx="4.4" fill="' + tinta + '"/>' +
+          '<path d="M33 25.4c2.6 1.7 4 4.4 4.2 7.6" fill="none" stroke="' + tinta + '" stroke-width="4.4" stroke-linecap="round"/>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="52" height="66" viewBox="0 0 52 66">' +
+        '<defs><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.8" flood-color="#000000" flood-opacity="0.35"/></filter></defs>' +
+        '<rect x="23" y="44" width="6" height="18" rx="2.4" fill="' + tallo + '"/>' +
+        '<g filter="url(#s)"><rect x="4" y="2.5" width="44" height="44" rx="13" fill="' + fondo + '" stroke="' + borde + '" stroke-width="2.6"/>' +
+        '<g transform="translate(2,1.5)">' + dibujo + '</g></g></svg>';
+      return svgDataUri(svg);
+    }
     function cargarGoogleMaps() {
       const s = document.createElement('script');
       s.src = 'https://maps.googleapis.com/maps/api/js?key=' + GOOGLE_MAPS_API_KEY +
@@ -1929,6 +1905,59 @@
       s.async = true; s.defer = true;
       s.onerror = () => { if (statusPasajero) statusPasajero.textContent = 'No se pudo cargar Google Maps. Revisa tu conexión.'; };
       document.head.appendChild(s);
+    }
+    function iconoMarcador(color, tipo) {
+      return {
+        url: iconoInsignia(tipo === 'destino' ? 'destino' : 'origen'),
+        scaledSize: new google.maps.Size(44, 56),
+        anchor: new google.maps.Point(22, 53),
+        labelOrigin: new google.maps.Point(22, 20)
+      };
+    }
+    /* ---- Autos BIKAR en el mapa: uno por cada conductor disponible activo del servicio elegido ---- */
+    let marcadoresAutos = [];
+    function limpiarAutosMapa() {
+      marcadoresAutos.forEach((m) => { try { m.setMap(null); } catch (e) {} });
+      marcadoresAutos = [];
+    }
+    function pintarAutosDisponibles(cantidad) {
+      limpiarAutosMapa();
+      try {
+        if (!map || modoActual !== 'pasajero') return;
+        const n = Math.max(0, Math.round(Number(cantidad) || 0));
+        if (!n) return;
+        const centro = origen || (map.getCenter ? { lat: map.getCenter().lat(), lng: map.getCenter().lng() } : null);
+        if (!centro) return;
+        const mGradoLat = 111320;
+        const mGradoLng = Math.max(1, 111320 * Math.cos(centro.lat * Math.PI / 180));
+        for (let i = 0; i < n; i++) {
+          // Reparto estable en espiral (ángulo áureo) alrededor del punto de partida
+          const ang = (i * 137.508 + 40) * Math.PI / 180;
+          const radio = 170 + (i % 6) * 95 + ((i * 53) % 70);
+          const pos = {
+            lat: centro.lat + (Math.sin(ang) * radio) / mGradoLat,
+            lng: centro.lng + (Math.cos(ang) * radio) / mGradoLng
+          };
+          const rumbo = (i * 67 + 25) % 360;
+          marcadoresAutos.push(new google.maps.Marker({
+            position: pos, map, zIndex: 18, clickable: false,
+            title: 'Conductor BIKAR disponible',
+            icon: {
+              url: URL_AUTO_BIKAR,
+              scaledSize: new google.maps.Size(64, 64),
+              anchor: new google.maps.Point(32, 32),
+              rotation: rumbo - 90   // la imagen del auto mira hacia la derecha
+            }
+          }));
+        }
+      } catch (e) {}
+    }
+    /* Reaplica insignias y color de ruta al cambiar entre modo claro y oscuro */
+    function refrescarVisualesMapa() {
+      if (!map) return;
+      if (marcadorOrigen) marcadorOrigen.setIcon(iconoMarcador('#4785A8', 'origen'));
+      if (marcadorDestino) marcadorDestino.setIcon(iconoMarcador('#4785A8', 'destino'));
+      if (directionsRenderer) directionsRenderer.setOptions({ polylineOptions: { strokeColor: colorRuta(), strokeOpacity: .96, strokeWeight: 7 } });
     }
     window.iniciarMapa = function () {
       map = new google.maps.Map($('map'), {
@@ -1943,7 +1972,7 @@
       directionsService = new google.maps.DirectionsService();
       directionsRenderer = new google.maps.DirectionsRenderer({
         map, suppressMarkers: true, preserveViewport: true,
-        polylineOptions: { strokeColor: COLOR_RUTA_BIKAR, strokeOpacity: 1, strokeWeight: 7, zIndex: 10 }
+        polylineOptions: { strokeColor: colorRuta(), strokeOpacity: .96, strokeWeight: 7 }
       });
       infoOrigen = new google.maps.InfoWindow({ disableAutoPan: true, maxWidth: 280 });
       map.addListener('click', (e) => {
@@ -2036,14 +2065,11 @@
       origenDetalle = detalle || '';
       if (!marcadorOrigen) {
         marcadorOrigen = new google.maps.Marker({
-          position: coords, map, icon: iconoOrigenPro() || iconoMarcador('#4785A8'), zIndex: 20,
+          position: coords, map, icon: iconoMarcador('#4785A8', 'origen'), zIndex: 20,
           title: modoActual === 'conductor' ? 'Mi ubicación' : 'Punto de partida'
         });
         marcadorOrigen.addListener('click', mostrarPopupOrigen);
-      } else {
-        marcadorOrigen.setPosition(coords);
-        try { const ic = iconoOrigenPro(); if (ic) marcadorOrigen.setIcon(ic); } catch(e){}
-      }
+      } else marcadorOrigen.setPosition(coords);
       mostrarPopupOrigen();
     }
     async function establecerOrigen(coords, corta, detalle, centrar) {
@@ -2062,12 +2088,9 @@
       destinoDetalle = detalle || '';
       if (!marcadorDestino) {
         marcadorDestino = new google.maps.Marker({
-          position: coords, map, icon: iconoDestinoPro() || iconoMarcador('#4785A8'), zIndex: 21, title: 'Destino'
+          position: coords, map, icon: iconoMarcador('#4785A8', 'destino'), zIndex: 21, title: 'Destino'
         });
-      } else {
-        marcadorDestino.setPosition(coords);
-        try { const ic = iconoDestinoPro(); if (ic) marcadorDestino.setIcon(ic); } catch(e){}
-      }
+      } else marcadorDestino.setPosition(coords);
       if (centrar) map.panTo(coords);
       if (!corta) {
         const i = await geocodificarInverso(coords);
@@ -2129,7 +2152,7 @@
       }, (res, status) => {
         if (status === 'OK' && res.routes.length) {
           directionsRenderer.setDirections(res);
-          try { mostrarAutoBikarEnRuta(res); } catch(e){}
+          directionsRenderer.setOptions({ polylineOptions: { strokeColor: colorRuta(), strokeOpacity: .96, strokeWeight: 7 } });
           const leg = res.routes[0].legs[0];
           distanciaKm = leg.distance.value / 1000;
           duracionMin = Math.max(2, Math.round(leg.duration.value / 60));
@@ -2140,7 +2163,6 @@
           distanciaKm = google.maps.geometry.spherical.computeDistanceBetween(
             new google.maps.LatLng(origen), new google.maps.LatLng(destino)) / 1000;
           duracionMin = Math.max(3, Math.round(distanciaKm * 2.5));
-          try { ocultarAutoBikar(); } catch(e){}
         }
         const desde = Math.min.apply(null, CATALOGO.map(tarifaDe));
         statusPasajero.innerHTML = '<b style="color:var(--primary-color)">' + distanciaKm.toFixed(1) +
@@ -2150,7 +2172,7 @@
         mostrarPopupOrigen();
       });
     }
-  /* ============================ AUTOCOMPLETADO (PASAJERO) ============================ */
+    /* ============================ AUTOCOMPLETADO (PASAJERO) ============================ */
     const SVG_PIN = '<svg class="sugerencia-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
     function buscarSugerencias(texto, contenedor, tipo, alSeleccionar) {
       clearTimeout(timers[tipo]);
@@ -2208,7 +2230,7 @@
       buscarSugerencias(inputDestino.value, sugDestino, 'destino', (coords, corta, detalle, completa) => {
         inputDestino.value = completa || [corta, detalle].filter(Boolean).join(', ');
         establecerDestino(coords, corta, detalle, true);
-        inputDestino.blur();
+        inputDestino.blur(); // cierra el teclado y el panel vuelve a su lugar mostrando la ruta
       });
     });
     inputOrigenModal.addEventListener('input', () => {
@@ -2223,6 +2245,9 @@
       if (inputDestino.contains(e.target) || sugDestino.contains(e.target)) return;
       sugDestino.innerHTML = '';
     });
+    /* ============================ BÚSQUEDA DE DESTINO (teclado + sugerencias arriba) ============================
+       Con el teclado abierto el panel sube justo encima de él (el campo siempre queda a la vista)
+       y las sugerencias se muestran arriba del campo en una tarjeta independiente. */
     const raizDoc = document.documentElement;
     let timerSalidaBusqueda = null;
     function medirTecladoDestino() {
@@ -2231,6 +2256,7 @@
       const teclado = vv ? Math.max(0, Math.round(altoLayout - (vv.offsetTop + vv.height))) : 0;
       raizDoc.style.setProperty('--dx-teclado', teclado + 'px');
       if (!document.body.classList.contains('buscando-destino')) return;
+      // Espacio para la tarjeta de sugerencias: entre la barra superior y el panel
       let techo = vv ? vv.offsetTop : 0;
       ['mode-selector', 'perfil-superior', 'btn-theme-toggle'].forEach((id) => {
         const el = $(id);
@@ -2244,6 +2270,7 @@
       if (modoActual !== 'pasajero') return;
       document.body.classList.add('buscando-destino');
       medirTecladoDestino();
+      // El teclado termina de abrirse unos milisegundos después del foco: se vuelve a medir
       [120, 350, 700].forEach((ms) => setTimeout(medirTecladoDestino, ms));
     }
     function salirBusquedaDestino() {
@@ -2257,7 +2284,9 @@
     }
     inputDestino.addEventListener('focus', entrarBusquedaDestino);
     inputDestino.addEventListener('blur', salirBusquedaDestino);
+    // Tocar una sugerencia no le quita el foco al campo (la tarjeta no se mueve antes de seleccionar)
     sugDestino.addEventListener('mousedown', (e) => e.preventDefault());
+    // Al llegar sugerencias nuevas se recalcula el espacio disponible
     new MutationObserver(() => {
       if (document.body.classList.contains('buscando-destino')) medirTecladoDestino();
     }).observe(sugDestino, { childList: true });
@@ -2313,7 +2342,7 @@
       lsSet(K_TEMA, esOscuro ? 'dark' : 'light');
       actualizarIconoTema();
       if (map) map.setOptions({ styles: estiloActual() });
-      try { actualizarIconosMapaPro(); } catch(e){}
+      refrescarVisualesMapa();
       setTimeout(mostrarPopupOrigen, 120);
     }
     inicializarTema();
@@ -2488,7 +2517,7 @@
     }
     function urlBase64ToUint8Array(b64) {
       const pad = '='.repeat((4 - b64.length % 4) % 4);
-      const base64 = (b64 + pad).replace(/-/g, '+').replace(/\//g, '_').replace(/_/g, '/');
+      const base64 = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
       const raw = atob(base64);
       const out = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
@@ -2649,6 +2678,7 @@
       encurso:    ['🚖 Viaje en curso', 'Vas rumbo a tu destino. ¡Buen viaje!', 'Viaje en curso · Vas rumbo a tu destino', '✓'],
       finalizado: ['🏁 Viaje finalizado', 'Gracias por viajar con BIKAR. Toca para ver tu viaje y calificar.', 'Viaje finalizado', '✓'],
       cancelado:  ['❌ Viaje cancelado', 'Tu viaje fue cancelado. Puedes solicitar otro cuando quieras.', 'Tu viaje fue cancelado', '!'],
+      // El conductor canceló un viaje ya aceptado: vuelve a estar disponible para otros conductores
       solicitado: ['🔄 Buscando otro conductor', 'Tu conductor canceló el viaje. Ya lo estamos mostrando a otros conductores cercanos.', 'Tu conductor canceló · buscando otro conductor', '!']
     };
     const TEXTOS_ESTADO_CONDUCTOR = {
@@ -3019,7 +3049,7 @@
       const esPasajero = String(usuario.tipo_usuario || '').toLowerCase() !== 'conductor';
       btnFavoritos.classList.toggle('oculto', !esPasajero);
       menuTiposServicios.classList.toggle('oculto', !esPasajero);
-      $('menu-item-disponibles').classList.toggle('oculto', esPasajero);
+      $('menu-item-disponibles').classList.toggle('oculto', esPasajero);   // «Viajes disponibles» solo para conductores
       if (usuario.tipo_usuario === 'conductor') {
         modoActual = 'conductor';
         uiPasajero.classList.add('oculto');
@@ -3027,8 +3057,8 @@
         inicializarEstadoConductor();
         sincronizarEstadoConductorDB();
         await resolverServicioDelConductor();
-        await cargarPagoConductor();
-        await cargarBeneficiosConductor();
+        await cargarPagoConductor();   // métodos de pago del conductor (si no los tiene, se le piden)
+        await cargarBeneficiosConductor();   // beneficios del vehículo (modal si aún no los marcó)
         servicioConductorListo = true;
         iniciarPushConductor(false);
         if (conductorActivo) {
@@ -3054,6 +3084,7 @@
       actualizarChipUsuario();
     }
     /* ============================ MENÚ DE PERFIL ============================ */
+    /* ============================ PERIODO DE GRATUIDAD ============================ */
     function esConductorSesionActual() {
       return String((usuarioActual || {}).tipo_usuario || '').toLowerCase() === 'conductor' || modoActual === 'conductor';
     }
@@ -3149,6 +3180,7 @@
     });
     $('menu-item-perfil').addEventListener('click', () => { cerrarMenuPerfil(); abrirModalPerfil(); });
     $('menu-item-historial').addEventListener('click', () => { cerrarMenuPerfil(); abrirModalHistorial(); });
+    /* ============================ MI BILLETERA BIKAR (demostración) ============================ */
     function abrirBilleteraBikar() {
       const modal = $('modal-billetera-bikar');
       if (!modal) return;
@@ -3193,6 +3225,7 @@
       claveServicioConductor = null;
       window.location.href = "index.html";
     }
+    /* ============================ CONFIRMACIÓN ============================ */
     let resolverConfirmacionActual = null;
     function resolverConfirmacion(valor) {
       modalConfirmar.classList.add('oculto');
@@ -3208,6 +3241,7 @@
     $('confirmar-cancelar').addEventListener('click', () => resolverConfirmacion(false));
     $('confirmar-aceptar').addEventListener('click', () => resolverConfirmacion(true));
     modalConfirmar.addEventListener('click', (e) => { if (e.target === modalConfirmar) resolverConfirmacion(false); });
+    /* ============================ MODAL AYUDA ============================ */
     function abrirModalAyuda() {
       const iframe = $('iframe-ayuda'), loader = $('ayuda-loader');
       if (!iframe.src || iframe.src === 'about:blank' || iframe.src === window.location.href) {
@@ -3219,6 +3253,7 @@
     }
     $('cerrar-modal-ayuda').addEventListener('click', () => modalAyuda.classList.add('oculto'));
     modalAyuda.addEventListener('click', (e) => { if (e.target === modalAyuda) modalAyuda.classList.add('oculto'); });
+    /* ============================ MODAL PERFIL ============================ */
     const ETIQUETAS = {
       usuario:'Usuario', nombre:'Nombre', nombres:'Nombres', apellido:'Apellido', apellidos:'Apellidos',
       correo:'Correo', email:'Correo', telefono:'Teléfono', celular:'Celular', whatsapp:'WhatsApp',
@@ -3297,10 +3332,12 @@
       $('btn-perfil-tema').classList.toggle('oculto', esCond);
       $('btn-perfil-pagos').classList.toggle('oculto', !esCond);
       $('btn-perfil-beneficios').classList.toggle('oculto', !esCond);
+      // Aceptar o no viajes con mascota (solo conductores de BIKAR TAXI)
       const botonMascotas = $('btn-perfil-mascotas');
       botonMascotas.classList.toggle('oculto', !(esCond && (claveServicioConductor === 'taxi_auto' || claveServicioConductor === 'auto_particular')));
       botonMascotas.classList.toggle('mascotas-no', !aceptaMascotasConductor);
       $('txt-perfil-mascotas').textContent = 'Acepta mascotas: ' + (aceptaMascotasConductor ? 'Sí' : 'No');
+      // Aceptar envíos: disponible para TODOS los tipos de servicio del conductor
       $('btn-perfil-envios').classList.toggle('oculto', !esCond);
       $('btn-perfil-envios').classList.toggle('mascotas-no', !aceptaEnviosConductor);
       $('txt-perfil-envios').textContent = 'Acepta envíos: ' + (aceptaEnviosConductor ? 'Sí' : 'No');
@@ -3360,6 +3397,7 @@
     $('btn-perfil-historial').addEventListener('click', () => { modalPerfil.classList.add('oculto'); abrirModalHistorial(); });
     fotoHeader.addEventListener('error', () => { fotoHeader.src = avatarPorDefecto(nombreUsuario(usuarioActual)); });
     $('perfil-foto-grande').addEventListener('error', function () { this.src = avatarPorDefecto(nombreUsuario(usuarioActual)); });
+    /* ============================ MI VEHÍCULO ============================ */
     const tsDeNombre = (n) => { const m = String(n).match(/_(\d{10,})_/); return m ? Number(m[1]) : 0; };
     function imagenDesdeValor(valor) {
       if (typeof valor !== 'string') return null;
@@ -3435,6 +3473,7 @@
     $('btn-perfil-vehiculo').addEventListener('click', abrirModalVehiculo);
     $('cerrar-modal-vehiculo').addEventListener('click', () => modalVehiculo.classList.add('oculto'));
     modalVehiculo.addEventListener('click', (e) => { if (e.target === modalVehiculo) modalVehiculo.classList.add('oculto'); });
+    /* ============================ HISTORIAL Y PAGOS ============================ */
     function fechaDeViaje(v) {
       const f = v.created_at || v.creado_en || v.fecha || v.fecha_creacion || v.fecha_solicitud;
       if (!f) return null;
@@ -3483,6 +3522,7 @@
       const lista = viajesFiltrados();
       historialContenido.innerHTML = '';
       if (vistaHistorial === 'pagos') {
+        // Los viajes cancelados (por el pasajero o el conductor) aparecen en S/ 0.00 y no se suman
         const viajeCanceladoPago = (v) => /cancel|rechaz|anul/.test(String(v.estado || '').toLowerCase());
         const valorViaje = (v) => viajeCanceladoPago(v) ? 0 : Number(v.tarifa || 0);
         const total = lista.reduce((a, v) => a + valorViaje(v), 0);
@@ -3556,6 +3596,9 @@
       });
       historialContenido.appendChild(cont);
     }
+    /* ============================ DESCARGA EN PDF (Mis viajes · Mis ingresos / Mis pagos) ============================
+       Genera un reporte PDF profesional: encabezado BIKAR con logo, datos de la cuenta, resumen y tabla ordenada.
+       La librería (jsPDF + AutoTable) se carga solo al tocar «Descargar». */
     const URL_JSPDF = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
     const URL_AUTOTABLE = 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js';
     let promesaLibreriaPdf = null;
@@ -3579,6 +3622,7 @@
       }
       return promesaLibreriaPdf;
     }
+    // Texto apto para la fuente del PDF (quita emojis y caracteres que no se pueden imprimir)
     function pdfTxt(s) {
       return String(s == null ? '' : s)
         .replace(/[\u00A0\u202F\u2007]/g, ' ')
@@ -3587,6 +3631,7 @@
         .replace(/[^\x00-\xFF]/g, '').replace(/\s+/g, ' ').trim();
     }
     const pdfMoneda = (v) => pdfTxt('S/ ' + (Number(v) || 0).toFixed(2));
+    // Logo de la app (icon-192.png) sobre fondo oscuro para el encabezado; si no carga, el PDF sale sin logo
     function logoParaPdf() {
       return new Promise((resolve) => {
         const img = new Image();
@@ -3642,6 +3687,7 @@
         const periodo = { hoy: 'Hoy', semana: 'Últimos 7 días', mes: 'Este mes', todo: 'Todo el historial' }[filtroPeriodo.value] || '';
         const ahora = new Date();
         const titulo = esPagos ? (con ? 'Reporte de ingresos' : 'Reporte de pagos') : (con ? 'Servicios realizados' : 'Historial de viajes');
+        /* ---------- Encabezado ---------- */
         doc.setFillColor(...OSCURO); doc.rect(0, 0, W, 34, 'F');
         doc.setFillColor(...AZUL); doc.rect(0, 34, W, 1.4, 'F');
         let xMarca = M;
@@ -3655,6 +3701,7 @@
         doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(200, 200, 200);
         doc.text(pdfTxt('Periodo: ' + periodo), W - M, 21, { align: 'right' });
         doc.text(pdfTxt('Generado: ' + textoFecha(ahora)), W - M, 26, { align: 'right' });
+        /* ---------- Datos de la cuenta ---------- */
         let y = 45;
         const rol = con ? 'Conductor' + (claveServicioConductor ? ' · ' + etiquetaServicio(claveServicioConductor) : '') : 'Pasajero';
         doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GRIS);
@@ -3662,6 +3709,7 @@
         doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...TEXTO);
         doc.text(pdfTxt(nombreUsuario(usuarioActual)), M, y + 5.5, { maxWidth: W / 2 - M - 4 });
         doc.text(pdfTxt(rol), W / 2, y + 5.5, { maxWidth: W / 2 - M });
+        /* ---------- Resumen ---------- */
         y = 58;
         const kpis = esPagos
           ? [[con ? 'Total ganado' : 'Total pagado', pdfMoneda(total)], ['Servicios', String(nValidos)],
@@ -3685,6 +3733,7 @@
         if (esPagos && con) nota += ' Comisiones BIKAR: S/ 0.00 (gratuito por ahora).';
         doc.text(pdfTxt(nota), M, y, { maxWidth: W - 2 * M });
         y += 6;
+        /* ---------- Tabla ---------- */
         const cabecera = esPagos
           ? ['#', 'Fecha', 'Servicio', 'Método de pago', 'Estado', con ? 'Ganado' : 'Pagado']
           : ['#', 'Fecha', 'Servicio', 'Recorrido', 'Km', 'Estado', 'Tarifa'];
@@ -3728,6 +3777,7 @@
             if (est === 'Cancelado' && d.column.index !== colEstado) d.cell.styles.textColor = GRIS;
           }
         });
+        /* ---------- Pie de página en todas las hojas ---------- */
         const paginas = doc.internal.getNumberOfPages();
         for (let i = 1; i <= paginas; i++) {
           doc.setPage(i);
@@ -3765,13 +3815,21 @@
     tabPagos.addEventListener('click', () => cambiarVista('pagos'));
     filtroPeriodo.addEventListener('change', renderizarHistorial);
     $('btn-descargar-historial').addEventListener('click', descargarHistorial);
-    const UMBRAL_FUERA_CIUDAD_KM = 29;
+    /* ============================ CIUDAD / PEAJES ============================ */
     function ciudadDe(detalle) {
       const partes = String(detalle || '').split(',').map((x) => x.trim()).filter(Boolean);
       return partes.length ? partes[partes.length - 1].toLowerCase() : '';
     }
     function esViajeFueraCiudad() {
-      return Number(distanciaKm || 0) > UMBRAL_FUERA_CIUDAD_KM;
+      // La alerta solo aparece si el destino está a 29 km o más a la redonda del punto de partida
+      let km = Number(distanciaKm || 0);
+      try {
+        if (origen && destino && window.google && google.maps && google.maps.geometry) {
+          km = google.maps.geometry.spherical.computeDistanceBetween(
+            new google.maps.LatLng(origen), new google.maps.LatLng(destino)) / 1000;
+        }
+      } catch (e) {}
+      return km >= 29;
     }
     function actualizarAvisoCiudad() {
       const aviso = $('aviso-fuera-ciudad');
@@ -3786,6 +3844,7 @@
       caja.classList.add('visible');
       caja.classList.toggle('alta', dem.punta);
     }
+    /* ============================ PARADAS ADICIONALES ============================ */
     function tarifaConParadas() {
       const s = servicioSeleccionado;
       if (!s) return 0;
@@ -3833,6 +3892,7 @@
           const confirmado = inp.parentElement.querySelector('.parada-coord');
           if (confirmado) confirmado.remove();
           escribir();
+          /* Sugerencias reales de Google (mismo buscador del destino) */
           if (cont) {
             buscarSugerencias(inp.value, cont, 'parada', (coords, corta, detalle, completa) => {
               const dir = completa || [corta, detalle].filter(Boolean).join(', ') || corta;
@@ -3873,6 +3933,7 @@
       paradasServicio.push('');
       renderizarParadas();
     });
+    /* ============================ BENEFICIOS DEL VEHÍCULO ============================ */
     const BENEFICIOS_CATALOGO = [
       ['aire', 'Aire acondicionado'],
       ['musica', 'Música en el vehículo'],
@@ -3958,6 +4019,7 @@
       modalPerfil.classList.add('oculto');
       abrirModalBeneficios(false);
     });
+    /* ============================ DETALLE DE UN INGRESO ============================ */
     function abrirDetalleIngreso(v) {
       const c = comisionDeViaje(v);
       const paradas = Array.isArray(v.paradas) ? v.paradas : [];
@@ -3996,6 +4058,7 @@
     }
     $('cerrar-detalle-ingreso').addEventListener('click', () => $('modal-detalle-ingreso').classList.add('oculto'));
     $('modal-detalle-ingreso').addEventListener('click', (e) => { if (e.target === $('modal-detalle-ingreso')) $('modal-detalle-ingreso').classList.add('oculto'); });
+    /* ============================ SERVICIO DEL CONDUCTOR ============================ */
     async function resolverServicioDelConductor() {
       claveServicioConductor = null;
       const u = usuarioActual || {};
@@ -4053,6 +4116,7 @@
       panelServicios.setAttribute('aria-hidden', 'true');
       setTimeout(() => panelServicios.classList.remove('cerrando'), 420);
       servicioSeleccionado = null;
+      limpiarAutosMapa();
       envioSolicitud = null;
       cerrarFormularioEnvio();
       paradasServicio = [];
@@ -4159,11 +4223,13 @@
           conteo[opcion] = (conteo[opcion] || 0) + 1;
           sumarPagoOpcion(opcion, pago);
           const fuentesPago = [filaVehCond.get(String(cid)), filaDocUsuario.get(String(u.id)), filaDocCond.get(String(cid)), filaCondUsuario.get(String(u.id)), u];
+          // BIKAR PET: solo BIKAR TAXI y BIKAR AUTO, si el conductor acepta mascotas
           if ((clave === 'taxi_auto' || clave === 'auto_particular') && aceptaMascotasDe.apply(null, fuentesPago)) {
             const opcionMascota = clave + '_mascota';
             conteo[opcionMascota] = (conteo[opcionMascota] || 0) + 1;
             sumarPagoOpcion(opcionMascota, pago);
           }
+          // ENVÍOS: cualquier conductor activo que tenga activada la opción de aceptar envíos
           if (aceptaEnviosDe.apply(null, fuentesPago)) {
             const opcionEnvio = clave + '_envio';
             conteo[opcionEnvio] = (conteo[opcionEnvio] || 0) + 1;
@@ -4175,10 +4241,12 @@
     }
     async function cargarServiciosDisponibles() {
       serviciosLista.innerHTML = '<div class="cargando"><div class="loading-pulse"><span></span><span></span><span></span></div>Buscando conductores activos…</div>';
+      limpiarAutosMapa();
       const conteoActivos = await obtenerConductoresActivos();
       const disponibles = [];
       CATALOGO.forEach((s) => {
         if (conteoActivos[s.clave] > 0) disponibles.push(Object.assign({}, s, { opcion:s.clave }));
+        // BIKAR PET: solo para BIKAR TAXI y BIKAR AUTO cuyos conductores acepten mascotas (+10%)
         const opcionMascota = s.clave + '_mascota';
         if ((s.clave === 'taxi_auto' || s.clave === 'auto_particular') && conteoActivos[opcionMascota] > 0) {
           disponibles.push(Object.assign({}, s, {
@@ -4186,6 +4254,7 @@
             desc:'🐾 Viaja con tu mascota · ' + (s.clave === 'taxi_auto' ? 'Taxi' : 'Auto') + ' con espacio pet · +10%'
           }));
         }
+        // BIKAR ENVÍOS: cualquier servicio cuyos conductores acepten envíos (20% menos de la tarifa normal)
         const opcionEnvio = s.clave + '_envio';
         if (s.clave !== 'moto_delivery' && conteoActivos[opcionEnvio] > 0) {
           disponibles.push(Object.assign({}, s, {
@@ -4233,6 +4302,7 @@
           serviciosLista.querySelectorAll('.servicio-card').forEach(c => c.classList.remove('seleccionado'));
           card.classList.add('seleccionado');
           servicioSeleccionado = Object.assign({}, s, { tarifa, tarifaBase: tarifa });
+          pintarAutosDisponibles(n);   // un auto en el mapa por cada conductor activo de este servicio
           paradasServicio = [];
           paradasCoords = [];
           renderizarParadas();
@@ -4249,6 +4319,7 @@
         serviciosLista.appendChild(card);
       });
     }
+    /* ---- Método de pago del pasajero: solo se puede elegir el que aceptan los conductores activos del servicio ---- */
     function actualizarBotonConfirmar() {
       const s = servicioSeleccionado;
       if (!s) { btnConfirmarServicio.disabled = true; btnConfirmarServicio.textContent = 'Selecciona un servicio'; return; }
@@ -4267,6 +4338,7 @@
       btnConfirmarServicio.disabled = false;
       btnConfirmarServicio.textContent = 'Confirmar ' + s.etiqueta + ' · ' + formatoMoneda(tarifaConParadas());
     }
+    /* ---- FORMULARIO DE ENVÍO (seguridad y responsabilidad) ---- */
     function abrirFormularioEnvio() {
       $('envio-categoria').value = '';
       $('envio-detalle').value = '';
@@ -4324,7 +4396,7 @@
       if (metodoPagoSeleccionado && !disponible[metodoPagoSeleccionado]) metodoPagoSeleccionado = null;
       if (!metodoPagoSeleccionado) {
         const unicos = ['efectivo', 'billetera'].filter((m) => disponible[m]);
-        if (unicos.length === 1) metodoPagoSeleccionado = unicos[0];
+        if (unicos.length === 1) metodoPagoSeleccionado = unicos[0];   // si solo hay una opción se elige sola
       }
       caja.querySelectorAll('.metodo-pago-btn').forEach((b) => {
         const m = b.dataset.metodo;
@@ -4381,6 +4453,7 @@
         recargoParadas: Math.round(base * 0.20 * paradasLimpias.length * 10) / 10
       }));
     });
+    /* ============================ SOLICITAR VIAJE ============================ */
     async function solicitarViaje(servicio) {
       const registro = {
         pasajero_id: usuarioActual ? (usuarioActual.id || usuarioActual.Id) : PASAJERO_ID_PRUEBA,
@@ -4396,7 +4469,7 @@
         estado: 'solicitado'
       };
       if (servicio.conMascota) registro.con_mascota = true;
-      if (servicio.metodoPago) registro.metodo_pago = servicio.metodoPago;
+      if (servicio.metodoPago) registro.metodo_pago = servicio.metodoPago;   // 'efectivo' | 'billetera'
       registro.tarifa_base = Number(servicio.tarifaBase || servicio.tarifa || 0);
       registro.paradas = Array.isArray(servicio.paradas) ? servicio.paradas : [];
       registro.paradas_total = Number(servicio.paradasTotal || 0);
@@ -4416,6 +4489,7 @@
         registro.destinatario_telefono = envioSolicitud.destinatarioTel;
       }
       let { data, error } = await db.from('viajes').insert([registro]).select();
+      // Si aún no se ejecutó el SQL de mascotas, envíos o métodos de pago, el viaje se guarda igual sin esas columnas
       if (error && /con_mascota|metodo_pago|categoria_envio|detalle_envio|envio_prohibidos|paradas|recargo_paradas|tarifa_base|fuera_ciudad|aviso_peaje|origen_ciudad|destino_ciudad|remitente|destinatario/i.test(String(error.message || ''))) {
         ['con_mascota','metodo_pago','categoria_envio','detalle_envio','envio_prohibidos_aceptado',
          'paradas','paradas_total','recargo_paradas','tarifa_base','fuera_ciudad','aviso_peaje',
@@ -4437,6 +4511,7 @@
         window.location.href = 'viaje.html?id=' + data[0].id + '&rol=pasajero';
       }
     }
+    /* ============================ PANEL CONDUCTOR ============================ */
     const idConductorActual = () => usuarioActual
       ? (usuarioActual.conductor_id || usuarioActual.id || usuarioActual.Id)
       : CONDUCTOR_ID_PRUEBA;
@@ -4721,14 +4796,19 @@
           (aceptaEnviosConductor && envioDeViaje(v)));
       }
       viajes = viajes.filter(v => viajeDeSeisPasajeros(v) === (capacidadConductor === 6));
+      // Viajes «con mascota»: solo los ven los conductores que aceptan mascotas
       viajes = viajes.filter(v => !viajeConMascota(v) || aceptaMascotasConductor);
+      // Viajes de envíos: solo los ven los conductores que aceptan envíos
       viajes = viajes.filter(v => !envioDeViaje(v) || aceptaEnviosConductor);
+      // Método de pago: solo los viajes cuyo pago (efectivo / billetera) acepta este conductor
       viajes = viajes.filter(v => conductorAceptaPago(v));
       const rechazados = new Set(rechazadosDelConductor());
       viajes = viajes.filter(v => !rechazados.has(String(v.id)));
       const ids = new Set(viajes.map(v => String(v.id)));
       const nuevos = primera ? [] : viajes.filter(v => !viajesIdsVistos.has(String(v.id)));
       const idsNuevos = new Set(nuevos.map(v => String(v.id)));
+      // Viajes que salieron de la lista (p. ej. los aceptó otro conductor): si vuelven a estar disponibles
+      // porque ese conductor los canceló, se avisan otra vez con sonido y notificación
       if (!primera) viajesIdsVistos.forEach((id) => { if (!ids.has(id)) { viajesAvisados.delete(id); viajesNotificados.delete(id); } });
       viajesIdsVistos = ids;
       Array.from(contSolicitudes.children).forEach((el) => {
@@ -4793,6 +4873,11 @@
       mostrarToast('¡Viaje aceptado con éxito!');
       window.location.href = 'viaje.html?id=' + viaje.id + '&rol=conductor';
     }
+    /* ============================ MÉTODOS DE PAGO DEL CONDUCTOR ============================
+       - Al entrar se leen de la tabla 'conductores'. Si la cuenta aún no los tiene (cuentas ya creadas),
+         se abre una ventana OBLIGATORIA para que los actualice.
+       - Puede aceptar efectivo y VARIAS billeteras digitales (nombre, número y QR opcional).
+       - También se pueden editar en cualquier momento desde Perfil → «Métodos de pago». */
     const modalMetodosPago = $('modal-metodos-pago');
     let mpcBorrador = null;
     async function cargarPagoConductor() {
@@ -4857,6 +4942,7 @@
       modalMetodosPago.classList.remove('oculto');
     }
     function cerrarModalMetodosPago() { modalMetodosPago.classList.add('oculto'); }
+    // Valida el formulario y agrega la billetera a la lista. Devuelve un mensaje de error o '' si todo salió bien.
     function agregarBilleteraDelFormulario() {
       const b = mpcBorrador;
       const nombre = $('mpc-nombre').value.trim();
@@ -4871,6 +4957,7 @@
       $('mpc-numero').value = '';
       return '';
     }
+    // Sube el QR a Storage (bucket público «fotos-perfil», carpeta «billeteras»). Si falla se guarda la imagen tal cual.
     async function subirImagenPago(dataUrl, nombreBase) {
       try {
         if (!db || !/^data:image\//.test(dataUrl)) return dataUrl;
@@ -4889,6 +4976,7 @@
     async function guardarMetodosPagoConductor() {
       const b = mpcBorrador, err = $('mpc-error');
       const fallo = (t) => { err.textContent = t; err.classList.remove('oculto'); };
+      // Si dejó escrita una billetera sin tocar «Agregar billetera», se agrega sola
       if (b.billetera && ($('mpc-nombre').value.trim() || $('mpc-numero').value.trim())) {
         const e = agregarBilleteraDelFormulario();
         if (e) return fallo(e);
@@ -4925,6 +5013,7 @@
       let { error } = await actualizar(cambios);
       let aviso = '';
       if (error && /billeteras/i.test(String(error.message || ''))) {
+        // Aún no existe la columna de varias billeteras (SQL): se guarda al menos la primera
         delete cambios.billeteras;
         ({ error } = await actualizar(cambios));
         if (!error) aviso = ' · ejecuta el SQL para guardar varias billeteras';
@@ -4981,6 +5070,9 @@
     $('mpc-guardar').addEventListener('click', guardarMetodosPagoConductor);
     $('cerrar-modal-metodos-pago').addEventListener('click', () => { if (!modalMetodosPago.dataset.obligatorio) cerrarModalMetodosPago(); });
     $('btn-perfil-pagos').addEventListener('click', () => { modalPerfil.classList.add('oculto'); abrirModalMetodosPago(false); });
+    /* ============================ MASCOTAS DESDE EL PERFIL (CONDUCTOR) ============================
+       El conductor de BIKAR TAXI puede activar o desactivar los viajes «Con mascota».
+       Se actualiza en vehiculos y documentos_conductor (donde lo guarda el registro). */
     async function cambiarAceptaMascotas() {
       const nuevo = !aceptaMascotasConductor;
       const boton = $('btn-perfil-mascotas');
@@ -5000,10 +5092,13 @@
       aceptaMascotasConductor = nuevo;
       if (usuarioActual) { usuarioActual.pet_friendly = nuevo; guardarSesion(); }
       mostrarToast(nuevo ? 'Ahora recibes viajes con mascota' : 'Ya no recibirás viajes con mascota', nuevo ? '✓' : '!');
-      abrirModalPerfil();
+      abrirModalPerfil();   // refresca el perfil con el nuevo estado
       if (modoActual === 'conductor' && conductorActivo) { viajesIdsVistos = null; cargarViajesSolicitados(); }
     }
     $('btn-perfil-mascotas').addEventListener('click', cambiarAceptaMascotas);
+    /* ============================ ENVÍOS DESDE EL PERFIL (CONDUCTOR) ============================
+       Cualquier conductor, sin importar su servicio, puede activar o desactivar los envíos.
+       Se actualiza en vehiculos y documentos_conductor (donde lo guarda el registro). */
     async function cambiarAceptaEnvios() {
       const nuevo = !aceptaEnviosConductor;
       const boton = $('btn-perfil-envios');
@@ -5027,8 +5122,11 @@
       if (modoActual === 'conductor' && conductorActivo) { viajesIdsVistos = null; cargarViajesSolicitados(); }
     }
     $('btn-perfil-envios').addEventListener('click', cambiarAceptaEnvios);
+    /* ============================ VIAJES DISPONIBLES (CONDUCTOR) ============================
+       Lista los viajes que el conductor rechazó o canceló después de aceptarlos (guardados en este dispositivo),
+       separados en «Disponibles para retomar» (siguen activos) y «Rechazados · ya no disponibles». */
     const modalDisponibles = $('modal-disponibles');
-    const K_CANCELADOS_COND = 'bikar_viajes_cancelados_conductor';
+    const K_CANCELADOS_COND = 'bikar_viajes_cancelados_conductor';   // viajes que este conductor canceló en viaje.html
     function listaLocalConductor(clave) {
       const todo = lsJSON(clave);
       const lista = todo && typeof todo === 'object' ? todo[String(idConductorActual())] : null;
@@ -5059,7 +5157,7 @@
       lista.innerHTML = '<div class="cargando"><div class="loading-pulse"><span></span><span></span><span></span></div>Cargando tus viajes…</div>';
       modalDisponibles.classList.remove('oculto');
       const cancelados = new Set(listaLocalConductor(K_CANCELADOS_COND));
-      const ids = [...new Set(rechazadosDelConductor().concat(Array.from(cancelados)))].reverse().slice(0, 100);
+      const ids = [...new Set(rechazadosDelConductor().concat(Array.from(cancelados)))].reverse().slice(0, 100);   // los más recientes primero
       if (!ids.length) {
         lista.innerHTML = '<div class="perfil-vacio">Aún no has rechazado ni cancelado viajes. Cuando lo hagas aparecerán aquí y, si siguen activos, podrás retomarlos.</div>';
         return;
@@ -5113,9 +5211,11 @@
       };
       const cont = document.createElement('div');
       cont.className = 'disp-lista';
+      // 1) Disponibles para retomar (siguen activos)
       cont.insertAdjacentHTML('beforeend', '<div class="disp-grupo ok"><span>Disponibles para retomar</span><b>' + activos.length + '</b></div>');
       if (activos.length) activos.forEach((it, i) => cont.appendChild(crearTarjeta(it, i)));
       else cont.insertAdjacentHTML('beforeend', '<div class="disp-vacio">Ninguno de tus viajes rechazados o cancelados sigue activo en este momento.</div>');
+      // 2) Rechazados · ya no disponibles
       if (inactivos.length) {
         cont.insertAdjacentHTML('beforeend', '<div class="disp-grupo"><span>Rechazados · ya no disponibles</span><b>' + inactivos.length + '</b></div>');
         inactivos.forEach((it, i) => cont.appendChild(crearTarjeta(it, activos.length + i)));
@@ -5134,6 +5234,7 @@
     $('menu-item-disponibles').addEventListener('click', () => { cerrarMenuPerfil(); abrirViajesDisponibles(); });
     $('cerrar-modal-disponibles').addEventListener('click', () => modalDisponibles.classList.add('oculto'));
     modalDisponibles.addEventListener('click', (e) => { if (e.target === modalDisponibles) modalDisponibles.classList.add('oculto'); });
+    /* ============================ TIEMPO REAL ============================ */
     function suscribirRealtime() {
       if (!db || !db.channel) return;
       db.channel('public:viajes')
@@ -5144,6 +5245,7 @@
         })
         .subscribe();
     }
+    /* ============================ DIRECCIONES Y SERVICIOS ============================ */
     const focoModalesNuevos = new WeakMap();
     const esPasajeroActual = () => !!usuarioActual && !esConductorSesion() && modoActual === 'pasajero';
     const idPasajeroActual = () => usuarioActual ? (usuarioActual.id ?? usuarioActual.Id ?? null) : null;
