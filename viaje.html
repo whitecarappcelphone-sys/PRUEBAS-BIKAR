@@ -1573,12 +1573,16 @@
        - Efectivo: se paga al conductor al terminar.
        - Billetera digital: cuando un conductor acepta, el pasajero ve su billetera,
          el número de cuenta (para copiar) y su QR (para ampliar y escanear).
+       - Billetera BIKAR: el pasajero ya pagó con su saldo BIKAR (recargado con
+         Mercado Pago) desde app.html; aquí se refleja para ambos roles.
        ============================================================ */
-    const ETIQUETA_PAGO = { efectivo: 'Efectivo', billetera: 'Billetera digital' };
+    const ETIQUETA_PAGO = { efectivo: 'Efectivo', billetera: 'Billetera digital', bikar: 'Billetera BIKAR' };
     const SVG_EFECTIVO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>';
     const SVG_BILLETERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-5a3 3 0 0 0 0 6h5V9z"/></svg>';
+    const SVG_TARJETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>';
     const metodoPagoDeViaje = (v) => {
       const m = String((v && v.metodo_pago) || '').toLowerCase();
+      if (m.indexOf('bikar') >= 0) return 'bikar';   /* Billetera BIKAR (saldo prepaidado con Mercado Pago) */
       return m.indexOf('billetera') >= 0 ? 'billetera' : (m.indexOf('efectivo') >= 0 ? 'efectivo' : '');
     };
     let seqPago = 0;
@@ -1624,9 +1628,23 @@
       const tarifa = esc(formatoMoneda(tarifaDelViaje(v)));
       const esCond = (rolUsuario === 'conductor');
       $('pago-metodo').innerHTML = metodo
-        ? (metodo === 'billetera' ? SVG_BILLETERA : SVG_EFECTIVO) + '<span>' + (esCond ? 'El pasajero pagará con: ' : 'Elegiste: ') + ETIQUETA_PAGO[metodo] + '</span>'
+        ? (metodo === 'bikar' ? SVG_TARJETA : (metodo === 'billetera' ? SVG_BILLETERA : SVG_EFECTIVO)) + '<span>' + (metodo === 'bikar' ? (esCond ? 'El pasajero pagó con: ' : 'Pagaste con: ') : (esCond ? 'El pasajero pagará con: ' : 'Elegiste: ')) + ETIQUETA_PAGO[metodo] + '</span>'
         : SVG_BILLETERA + '<span>Métodos de pago</span>';
       card.style.display = 'block';
+      /* Billetera BIKAR: el viaje se pagó con el saldo BIKAR (Mercado Pago) desde app.html.
+         Se refleja igual para pasajero y conductor, con o sin conductor asignado. */
+      if (metodo === 'bikar') {
+        const pagado = String(v.estado_pago || '').toLowerCase() === 'pagado';
+        const chipsBikar = '<div class="pago-acepta"><span class="pago-acepta-label">' + (esCond ? 'Método del pasajero:' : 'Pagaste con:') + '</span>' +
+          '<span class="pago-chip">' + SVG_TARJETA + 'Billetera BIKAR · Mercado Pago</span>' +
+          (pagado ? '<span class="pago-chip">' + SVG.check + 'Pagado</span>' : '') +
+          '</div>';
+        const notaBikar = esCond
+          ? 'El pasajero pagó <b>' + tarifa + '</b> con su <b>Billetera BIKAR</b> (recargada con Mercado Pago). No cobres este viaje en efectivo: BIKAR te liquida el servicio.'
+          : 'Pagaste <b>' + tarifa + '</b> con tu <b>Billetera BIKAR</b> al solicitar el viaje. No pagues nada adicional al conductor: BIKAR se encarga de pagarle.';
+        pintarCuerpoPago(chipsBikar + '<p class="pago-nota">' + notaBikar + '</p>');
+        return;
+      }
       if (v.conductor_id == null) {
         pintarCuerpoPago('<p class="pago-nota">' + (metodo === 'efectivo'
           ? 'Paga <b>' + tarifa + '</b> en efectivo a tu conductor al terminar el viaje.'
