@@ -1737,6 +1737,15 @@
             return;
           }
         }
+        const correoReg = regEmail ? regEmail.value.trim() : '';
+        if (correoReg) {
+          const { data: yaCorreo } = await supabaseClient.from('usuarios')
+            .select('id').eq('email', correoReg).eq('tipo_usuario', rolSeleccionado).limit(1);
+          if (yaCorreo && yaCorreo.length) {
+            mostrarAlerta('Ya existe una cuenta de ' + rolSeleccionado.toUpperCase() + ' con este correo. Inicia sesión con ese rol, o crea la cuenta para otro rol (pasajero, conductor o comercio) con el mismo correo y la misma contraseña.', 'error');
+            return;
+          }
+        }
       } catch (e) {}
       btnGuardar.disabled = true;
       btnGuardar.innerText = "Guardando...";
@@ -1744,24 +1753,35 @@
         email: regEmail.value.trim(),
         password: regPassword.value
       });
-      if (authError) {
-        /* CUENTA YA EXISTE: borrar la fila de la tabla 'usuarios' NO elimina la cuenta
-           de Supabase Auth (auth.users). Para poder crearla de nuevo hay que borrarla
-           también en Authentication → Users, o ejecutar el SQL bikar_eliminar_cuenta. */
-        if (authError.code === 'user_already_exists' || /already\s*(registered|exists)/i.test(String(authError.message || ''))) {
-          mostrarAlerta("Ese correo ya tiene una cuenta activa en BIKAR. Para crear otro rol con el mismo DNI usa un correo diferente (cada rol tiene su propio correo; el DNI sí puede repetirse). Si eliminaste la cuenta, bórrala también en Authentication → Users o con el SQL bikar_eliminar_cuenta.", "error");
-        } else {
-          mostrarAlerta("Error al crear la cuenta: " + authError.message, "error");
+      /* MULTI-ROL CON EL MISMO CORREO: Supabase Auth solo permite UN usuario por correo.
+         Si el correo ya existe, se verifica la contraseña de esa cuenta y, si coincide,
+         el nuevo rol se vincula al MISMO usuario de Auth (mismo correo y contraseña,
+         y el mismo DNI si así lo registras). Si no coincide, se avisa con claridad. */
+      let authUserId = (authData && authData.user) ? authData.user.id : null;
+      const correoYaExiste =
+        (authError && (authError.code === 'user_already_exists' || /already\s*(registered|exists)/i.test(String(authError.message || '')))) ||
+        (authData && authData.user && Array.isArray(authData.user.identities) && authData.user.identities.length === 0);
+      if (correoYaExiste) {
+        const { data: enlace, error: errEnlace } = await supabaseClient.auth.signInWithPassword({
+          email: regEmail.value.trim(),
+          password: regPassword.value
+        });
+        if (errEnlace || !enlace || !enlace.user) {
+          mostrarAlerta('Ese correo ya tiene una cuenta BIKAR. Para crear este rol con el MISMO correo, escribe la MISMA contraseña de esa cuenta (así verificamos que el correo es tuyo). Si no la recuerdas, usa otro correo para este rol.', 'error');
+          btnGuardar.disabled = false;
+          btnGuardar.innerText = "Guardar y Continuar";
+          return;
         }
+        authUserId = enlace.user.id;
+        mostrarAlerta('Correo verificado · vinculando tu nuevo rol a la misma cuenta…', 'exito');
+      } else if (authError) {
+        mostrarAlerta("Error al crear la cuenta: " + authError.message, "error");
         btnGuardar.disabled = false;
         btnGuardar.innerText = "Guardar y Continuar";
         return;
       }
-      /* Con la confirmación de correo activada, Supabase responde un usuario "fantasma"
-         (identities vacío) cuando el correo YA existe: se detecta y se frena el registro
-         para no duplicar filas en 'usuarios'. */
-      if (authData && authData.user && Array.isArray(authData.user.identities) && authData.user.identities.length === 0) {
-        mostrarAlerta("Ese correo ya está registrado en BIKAR. Elimina la cuenta también en Authentication → Users (o con el SQL bikar_eliminar_cuenta) para volver a crearla, o inicia sesión.", "error");
+      if (!authUserId) {
+        mostrarAlerta('No se pudo crear la cuenta en este momento. Inténtalo de nuevo.', 'error');
         btnGuardar.disabled = false;
         btnGuardar.innerText = "Guardar y Continuar";
         return;
@@ -1773,7 +1793,7 @@
         : null;
       const datosUsuario = {
         nombre: $('reg-nombre').value,
-        auth_user_id: authData.user.id,
+        auth_user_id: authUserId,
         telefono: $('reg-telefono').value,
         email: regEmail ? regEmail.value : '',
         tipo_documento: regTipoDoc ? regTipoDoc.value : 'DNI',
