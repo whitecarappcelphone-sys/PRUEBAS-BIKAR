@@ -593,9 +593,7 @@
       </ul>
       <h4>2. FICHA DE REGISTRO DE LA BASE DE DATOS PERSONALES: "USUARIOS PASAJEROS - BIKAR PERÚ"</h4>
       <p><strong>Responsable del Tratamiento:</strong> [Razón Social o Empresa Operadora de BIKAR en Perú] / <strong>RUC:</strong> [Número de RUC]
-
       <strong>Denominación de la Base de Datos:</strong> USUARIOS - PASAJEROS (BIKAR)
-
       <strong>Medio de Tratamiento:</strong> Automatizado e informático. Registro Nacional de Protección de Datos Personales (RNPDP – ANPD).</p>
       <h5>Finalidad del Tratamiento:</h5>
       <p>Recopilar los datos personales de los usuarios pasajeros para habilitar el uso de la aplicación BIKAR en el Perú a fin de solicitar y gestionar servicios de transporte, realizar la gestión económica y contable, ejecutar actividades de publicidad y prospección comercial, remitir promociones, realizar análisis de perfiles, gestionar peticiones, quejas o reclamos (PQR), cumplir con los estándares de compliance y los requisitos legales aplicables en el Perú.</p>
@@ -1654,10 +1652,13 @@
           .from('usuarios')
           .select('*')
           .or(`numero_documento.eq.${dni},email.eq.${dni}`)
-          .limit(1);
+          .limit(10);
         if (errUsuario) { mostrarAlerta("Error al buscar el usuario: " + errUsuario.message, "error"); return; }
         if (!usuarios || usuarios.length === 0) { mostrarAlerta("No se encontró usuario con ese documento o correo.", "error"); return; }
-        const usuario = usuarios[0];
+        /* MULTI-ROL: un mismo DNI puede tener cuenta de pasajero, conductor y comercio.
+           Se elige la cuenta del rol con el que se está iniciando sesión. */
+        const usuario = usuarios.find((u) => !rolSeleccionado || !u.tipo_usuario || u.tipo_usuario === rolSeleccionado) || null;
+        if (!usuario) { mostrarAlerta("No existe una cuenta con ese documento para este rol.", "error"); return; }
         if (usuario.tipo_usuario && rolSeleccionado && usuario.tipo_usuario !== rolSeleccionado) {
           mostrarAlerta("No existe una cuenta con ese documento para este rol.", "error");
           return;
@@ -1724,6 +1725,19 @@
         $('bloque-metodos-pago').scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
+      /* MULTI-ROL: el mismo DNI sirve para pasajero, conductor y comercio (una cuenta por rol).
+         Solo se bloquea repetir el MISMO rol con el mismo documento. */
+      try {
+        const numDoc = regNumDoc ? regNumDoc.value.trim() : '';
+        if (numDoc) {
+          const { data: yaExiste } = await supabaseClient.from('usuarios')
+            .select('id').eq('numero_documento', numDoc).eq('tipo_usuario', rolSeleccionado).limit(1);
+          if (yaExiste && yaExiste.length) {
+            mostrarAlerta('Ya existe una cuenta de ' + rolSeleccionado.toUpperCase() + ' con este documento. Inicia sesión con ese rol, o crea la cuenta para otro rol: el mismo DNI sirve para pasajero, conductor y comercio.', 'error');
+            return;
+          }
+        }
+      } catch (e) {}
       btnGuardar.disabled = true;
       btnGuardar.innerText = "Guardando...";
       const { data: authData, error: authError } = await supabaseClient.auth.signUp({
@@ -1731,7 +1745,23 @@
         password: regPassword.value
       });
       if (authError) {
-        mostrarAlerta("Error al crear la cuenta: " + authError.message, "error");
+        /* CUENTA YA EXISTE: borrar la fila de la tabla 'usuarios' NO elimina la cuenta
+           de Supabase Auth (auth.users). Para poder crearla de nuevo hay que borrarla
+           también en Authentication → Users, o ejecutar el SQL bikar_eliminar_cuenta. */
+        if (authError.code === 'user_already_exists' || /already\s*(registered|exists)/i.test(String(authError.message || ''))) {
+          mostrarAlerta("Ese correo ya tiene una cuenta activa en BIKAR. Para crear otro rol con el mismo DNI usa un correo diferente (cada rol tiene su propio correo; el DNI sí puede repetirse). Si eliminaste la cuenta, bórrala también en Authentication → Users o con el SQL bikar_eliminar_cuenta.", "error");
+        } else {
+          mostrarAlerta("Error al crear la cuenta: " + authError.message, "error");
+        }
+        btnGuardar.disabled = false;
+        btnGuardar.innerText = "Guardar y Continuar";
+        return;
+      }
+      /* Con la confirmación de correo activada, Supabase responde un usuario "fantasma"
+         (identities vacío) cuando el correo YA existe: se detecta y se frena el registro
+         para no duplicar filas en 'usuarios'. */
+      if (authData && authData.user && Array.isArray(authData.user.identities) && authData.user.identities.length === 0) {
+        mostrarAlerta("Ese correo ya está registrado en BIKAR. Elimina la cuenta también en Authentication → Users (o con el SQL bikar_eliminar_cuenta) para volver a crearla, o inicia sesión.", "error");
         btnGuardar.disabled = false;
         btnGuardar.innerText = "Guardar y Continuar";
         return;
