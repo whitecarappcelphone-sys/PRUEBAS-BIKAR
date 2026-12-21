@@ -1576,11 +1576,12 @@
        2) Pega aquí SOLO la llave PÚBLICA (la privada va en los secretos de Supabase) */
     const URL_SW = "sw.js";
     const VAPID_PUBLIC_KEY = "BGDFHKQ8ZiiHOiWJk47Rw2fFAxjQLayhIowsYPNSb7eAEc85eR78o5AAjiYDoVTWSAP-Q-Ev5kFpembTpP_YObg";
-    /* ---- Billetera BIKAR · Mercado Pago ----
+    /* ---- Billetera BIKAR · Mercado Pago (APLICACIÓN DE PRODUCCIÓN) ----
        La PUBLIC KEY es visible por diseño. El ACCESS TOKEN jamás va aquí:
        vive como secreto MP_ACCESS_TOKEN en la Edge Function create-mp-preference
-       (la función también acepta MP_ACCES_TOKEN por compatibilidad). */
-    const MP_PUBLIC_KEY = "APP_USR-02133edf-6aef-443f-8aa6-8919173861d2";
+       (la función también acepta MP_ACCES_TOKEN por compatibilidad).
+       Esta Public Key y el Access Token del secreto deben ser de la MISMA aplicación. */
+    const MP_PUBLIC_KEY = "APP_USR-c044f8fd-cab6-451f-bed0-fc022f57a472";
     const K_SESION = "bikar_usuario";
     const K_DOC = "bikar_documentacion_vehiculo";
     const K_TEMA = "bikar_theme_pref";
