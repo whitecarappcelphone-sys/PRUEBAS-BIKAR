@@ -449,6 +449,22 @@
     #bio-estado{min-height:18px;margin-top:10px;font-size:.78rem;font-weight:700;color:var(--muted-text)}
     #bio-estado.ok{color:#4785A8}
     #bio-estado.err{color:#e74c3c}
+    /* Diagnóstico biométrico integrado (?bio_check=1) */
+    #modal-bio-check{top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:2960;width:92%;max-width:420px;
+      background:var(--modal-box-bg)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      max-height:calc(100dvh - 32px);overflow-y:auto;text-align:left;
+      box-shadow:0 0 0 200vmax rgba(0,0,0,.5),0 15px 40px rgba(0,0,0,.4);animation:modalIn .4s cubic-bezier(.2,.8,.2,1) both}
+    body.dark-mode #modal-bio-check .panel-title{color:#fff!important}
+    .chk-fila{display:flex;gap:10px;padding:9px 10px;border-radius:11px;background:var(--field-bg);border:1px solid var(--field-border);margin-bottom:7px}
+    .chk-ico{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:900;color:#fff;background:#8b949e}
+    .chk-fila.ok .chk-ico{background:#4785A8}
+    .chk-fila.fail .chk-ico{background:#e74c3c}
+    .chk-fila.warn .chk-ico{background:#d68b1f}
+    .chk-txt{flex:1;min-width:0}
+    .chk-tit{display:block;font-size:.78rem;font-weight:800;color:var(--text-color);line-height:1.3}
+    .chk-hint{display:block;margin-top:2px;font-size:.68rem;line-height:1.45;color:var(--muted-text);word-break:break-word}
+    .chk-fila.fail .chk-hint{color:#e74c3c}
+    .chk-version{font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-color);margin-bottom:6px;display:block}
   </style>
 </head>
 <body class="dark-mode">
@@ -894,7 +910,19 @@
     <p id="bio-estado"></p>
     <button type="button" id="bio-accion" class="btn-main">Activar mi huella o rostro</button>
     <button type="button" id="bio-cancelar" class="btn-secondary" style="margin-top:8px">Cancelar</button>
+    <button type="button" id="bio-diagnostico" class="btn-secondary" style="margin-top:8px">¿Problemas? Ejecutar diagnóstico</button>
     <p class="bio-nota">Tu huella/rostro <b>nunca sale de tu teléfono</b>: BIKAR solo guarda una llave pública de verificación. Se te pedirá también al iniciar sesión.</p>
+  </div>
+  <!-- DIAGNÓSTICO BIOMÉTRICO (abre con index.html?bio_check=1) -->
+  <div id="modal-bio-check" class="ui-panel oculto" role="dialog" aria-modal="true" aria-labelledby="bio-check-titulo">
+    <span class="chk-version" id="chk-version">BIKAR INICIO · bio-1.1</span>
+    <h3 class="panel-title" id="bio-check-titulo">Diagnóstico de biometría</h3>
+    <p class="panel-subtitle">Comprobamos paso a paso por qué no aparece la huella/rostro. Sigue las instrucciones de cada fila en ✗.</p>
+    <div id="bio-check-lista"></div>
+    <button type="button" id="bio-check-probar" class="btn-main" disabled>Probar biometría ahora</button>
+    <button type="button" id="bio-check-reintentar" class="btn-secondary" style="margin-top:8px">Volver a comprobar</button>
+    <button type="button" id="bio-check-copiar" class="btn-secondary" style="margin-top:8px">Copiar informe</button>
+    <button type="button" id="bio-check-cerrar" class="btn-secondary" style="margin-top:8px">Cerrar</button>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -1963,7 +1991,10 @@ if (errVehiculo) {
     });
     /* ================= BIOMETRÍA OBLIGATORIA (Capa 1 · WebAuthn) =================
        La huella/rostro se verifica EN el dispositivo (passkey). Solo se guarda la
-       llave pública en Supabase vía la Edge Function bikar-webauthn (JWT ON). */
+       llave pública en Supabase vía la Edge Function bikar-webauthn (JWT ON).
+       Diagnóstico integrado: abre index.html?bio_check=1 */
+    const BIKAR_INICIO_VERSION = 'bio-1.1';
+    console.info('[BIKAR INICIO] versión ' + BIKAR_INICIO_VERSION + ' · biometría Capa 1 activa · diagnóstico: ?bio_check=1');
     const b64uDec = (s) => {
       const b64 = String(s).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (String(s).length % 4)) % 4);
       const bin = atob(b64); const out = new Uint8Array(bin.length);
@@ -2083,20 +2114,119 @@ if (errVehiculo) {
     /* Puerta biométrica: se llama tras registro y tras login, antes de entrar a la app */
     async function asegurarBiometria(usuario) {
       try {
-        if (!(await asegurarSesionAuth(usuario))) return true;   /* sin sesión Auth no hay ceremony; el login normal ya protege */
+        if (!(await asegurarSesionAuth(usuario))) {
+          mostrarAlerta('Biometría pendiente: no se pudo verificar tu sesión. Vuelve a iniciar sesión. (Diagnóstico: index.html?bio_check=1)', 'info');
+          return true;
+        }
         const est = await invokeWebauthn('estado');
         if (est && est.registrada) return await abrirModalBiometria('acceso');
         if (!(await biometriaDisponible())) {
-          mostrarAlerta('Este equipo no tiene huella/rostro configurado. Activa la biometría desde tu celular al iniciar sesión.', 'info');
+          mostrarAlerta('Este equipo no tiene huella/rostro configurado. Activa la biometría desde tu celular al iniciar sesión. (Diagnóstico: index.html?bio_check=1)', 'info');
           return true;
         }
         return await abrirModalBiometria('registro');
       } catch (e) {
-        /* Función bikar-webauthn aún no desplegada: no bloquea el flujo actual */
-        console.warn('Biometría no disponible todavía:', e && e.message);
-        return true;
+        /* Antes esto era silencioso: ahora el motivo se VE (función sin desplegar, SQL faltante, etc.) */
+        const m = (e && e.message) || 'función bikar-webauthn no disponible';
+        console.warn('Biometría omitida:', m);
+        mostrarAlerta('Biometría omitida: ' + m + ' · Abre index.html?bio_check=1 para el diagnóstico paso a paso.', 'error');
+        return true;   /* no bloquea el acceso mientras corriges la configuración */
       }
     }
+    /* ================= DIAGNÓSTICO BIOMÉTRICO (?bio_check=1) ================= */
+    let bioCheckInforme = '', bioCheckEstado = null, bioCheckCorriendo = false;
+    function chkFila(id, estado, titulo, hint) {
+      const lista = $('bio-check-lista');
+      let fila = document.getElementById('chk-' + id);
+      if (!fila) {
+        fila = document.createElement('div');
+        fila.id = 'chk-' + id;
+        fila.innerHTML = '<span class="chk-ico"></span><span class="chk-txt"><span class="chk-tit"></span><span class="chk-hint"></span></span>';
+        lista.appendChild(fila);
+      }
+      fila.className = 'chk-fila' + (estado === 'ok' ? ' ok' : estado === 'fail' ? ' fail' : estado === 'warn' ? ' warn' : '');
+      fila.querySelector('.chk-ico').textContent = estado === 'ok' ? '✓' : estado === 'fail' ? '✗' : estado === 'warn' ? '!' : '…';
+      fila.querySelector('.chk-tit').textContent = titulo;
+      fila.querySelector('.chk-hint').textContent = hint || '';
+      bioCheckInforme += '[' + (estado || '...').toUpperCase() + '] ' + titulo + (hint ? ' — ' + hint : '') + '\n';
+    }
+    function abrirBioCheck() {
+      $('modal-bio-check').classList.remove('oculto');
+      ejecutarBioCheck();
+    }
+    async function ejecutarBioCheck() {
+      if (bioCheckCorriendo) return;
+      bioCheckCorriendo = true;
+      bioCheckInforme = 'INFORME BIOMETRÍA BIKAR · ' + new Date().toLocaleString('es-PE') + '\n';
+      $('bio-check-lista').innerHTML = '';
+      $('bio-check-probar').disabled = true;
+      bioCheckEstado = { sesion: false, funcion: false, hardware: false, registrada: false };
+      /* 1 · Archivo nuevo realmente cargado */
+      chkFila('version', 'ok', '1 · Archivo nuevo cargado (versión ' + BIKAR_INICIO_VERSION + ')',
+        'Si ves este panel, GitHub Pages ya sirve el index.html correcto. URL: ' + location.href.split('?')[0]);
+      /* 2 · Contexto seguro y dominio */
+      const esHttps = location.protocol === 'https:';
+      chkFila('https', esHttps ? 'ok' : 'fail', '2 · HTTPS y dominio (rpID: ' + location.hostname + ')',
+        esHttps ? 'Correcto. No necesitas instalar la PWA: el enlace directo del navegador sirve.' : 'Abre la app desde https:// (GitHub Pages), no como archivo local.');
+      /* 3 · Soporte WebAuthn */
+      const hayWebAuthn = !!window.PublicKeyCredential;
+      chkFila('webauthn', hayWebAuthn ? 'ok' : 'fail', '3 · Navegador soporta WebAuthn',
+        hayWebAuthn ? 'Sí.' : 'Usa Chrome/Edge/Safari actualizado.');
+      /* 4 · Huella/rostro del dispositivo */
+      let hw = false;
+      if (hayWebAuthn) { try { hw = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { hw = false; } }
+      bioCheckEstado.hardware = hw;
+      chkFila('hw', hw ? 'ok' : 'warn', '4 · Huella/rostro disponible en ESTE equipo',
+        hw ? 'Sí, este equipo puede verificar biometría.' : 'Este equipo no tiene huella/Face ID/Windows Hello activo. Es NORMAL que aquí se omita con un aviso: prueba desde tu CELULAR (con huella o rostro configurado en Ajustes).');
+      /* 5 · Sesión de Supabase Auth */
+      let sesion = null;
+      try { const r = await supabaseClient.auth.getSession(); sesion = r.data && r.data.session; } catch (e) {}
+      bioCheckEstado.sesion = !!sesion;
+      chkFila('sesion', sesion ? 'ok' : 'warn', '5 · Sesión de verificación (Auth)',
+        sesion ? ('Activa como ' + (sesion.user.email || 'usuario') + '.') : 'Sin sesión: la puerta biométrica se activa DESPUÉS de iniciar sesión o crear la cuenta. Inicia sesión una vez y vuelve a abrir ?bio_check=1 (o usa el login normal y observa el aviso con el motivo).');
+      /* 6 · Edge Function bikar-webauthn */
+      chkFila('fn', '', '6 · Función bikar-webauthn…', 'Consultando');
+      try {
+        const est = await invokeWebauthn('estado');
+        bioCheckEstado.funcion = true;
+        bioCheckEstado.registrada = !!(est && est.registrada);
+        chkFila('fn', 'ok', '6 · Función bikar-webauthn responde ✓',
+          'Biometría de esta cuenta: ' + (bioCheckEstado.registrada ? 'YA REGISTRADA (al entrar pedirá VERIFICAR)' : 'aún NO registrada (al entrar pedirá ACTIVAR)') + '. Tablas y JWT correctos.');
+      } catch (e) {
+        const m = String((e && e.message) || '');
+        let hint = m;
+        if (/failed to send|fetch|404|not.?found/i.test(m)) hint = 'La función NO existe o el nombre no es exacto. Supabase → Edge Functions → crea "bikar-webauthn" (nombre exacto, sin espacios) → pega bikar-webauthn.index.ts → Deploy con Verify JWT ACTIVADO (ON).';
+        else if (/401|jwt|invalid|sesión/i.test(m)) hint = 'Verify JWT está ON pero la petición no lleva sesión válida. Inicia sesión en la app y reintenta este diagnóstico.';
+        else if (/biometria_|relation|does not exist|schema/i.test(m)) hint = 'Falta ejecutar el SQL: Supabase → SQL Editor → RUN bikar-biometria.sql (crea biometria_credenciales y biometria_retos).';
+        chkFila('fn', 'fail', '6 · Función bikar-webauthn NO respondió', hint);
+      }
+      /* 7 · Conclusión */
+      const e = bioCheckEstado;
+      let conc, estadoConc;
+      if (e.funcion && e.sesion && e.hardware) { conc = 'TODO LISTO: pulsa "Probar biometría ahora" o inicia sesión normalmente; el modal aparecerá.'; estadoConc = 'ok'; }
+      else if (e.funcion && !e.hardware) { conc = 'Configuración correcta. En este equipo sin biometría se omitirá CON AVISO; entra desde tu celular y allí será obligatoria.'; estadoConc = 'warn'; }
+      else if (!e.funcion) { conc = 'Falta el paso de la función (fila 6). Corrígelo y pulsa "Volver a comprobar".'; estadoConc = 'fail'; }
+      else { conc = 'Inicia sesión (fila 5) y vuelve a comprobar.'; estadoConc = 'warn'; }
+      chkFila('conclusion', estadoConc, '7 · Conclusión', conc);
+      $('bio-check-probar').disabled = !(e.funcion && e.sesion && e.hardware);
+      bioCheckCorriendo = false;
+    }
+    $('bio-check-reintentar').addEventListener('click', ejecutarBioCheck);
+    $('bio-check-cerrar').addEventListener('click', () => $('modal-bio-check').classList.add('oculto'));
+    $('bio-check-copiar').addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(bioCheckInforme);
+        else { const ta = document.createElement('textarea'); ta.value = bioCheckInforme; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+        mostrarAlerta('Informe copiado. Pégalo en el chat si necesitas ayuda.', 'exito');
+      } catch (e) { mostrarAlerta('No se pudo copiar el informe.', 'error'); }
+    });
+    $('bio-check-probar').addEventListener('click', async () => {
+      $('modal-bio-check').classList.add('oculto');
+      const ok = await abrirModalBiometria(bioCheckEstado && bioCheckEstado.registrada ? 'acceso' : 'registro');
+      $('modal-bio-check').classList.remove('oculto');
+      chkFila('prueba', ok ? 'ok' : 'fail', '8 · Prueba real de biometría', ok ? '¡Funcionó! Desde ahora se pedirá al iniciar sesión.' : 'Se canceló o falló. Reintenta; si el teléfono no muestra su diálogo, revisa que tenga huella/rostro configurado en Ajustes.');
+    });
+    $('bio-diagnostico').addEventListener('click', () => { cerrarModalBiometria(false); abrirBioCheck(); });
     /* ================= PUENTE ENTRE PÁGINAS ================= */
     function guardarSesion(usuario) {
       try { localStorage.setItem(LLAVE_SESION, JSON.stringify(usuario)); }
@@ -2121,6 +2251,8 @@ if (errVehiculo) {
     }
     /* Si ya hay sesión activa, entra directo a la app */
     (function verificarSesionGuardada() {
+      /* En modo diagnóstico no saltamos a la app: el panel debe poder verse */
+      try { if (new URLSearchParams(location.search).has('bio_check')) return; } catch (e) {}
       const sesionGuardada = localStorage.getItem(LLAVE_SESION);
       if (!sesionGuardada) return;
       try {
@@ -2128,6 +2260,8 @@ if (errVehiculo) {
         if (usuarioActual) irAlApp();
       } catch (e) { console.error("Error al cargar sesión:", e); }
     })();
+    /* Apertura automática del diagnóstico: index.html?bio_check=1 */
+    try { if (new URLSearchParams(location.search).has('bio_check')) abrirBioCheck(); } catch (e) {}
   </script>
 </body>
 </html>
