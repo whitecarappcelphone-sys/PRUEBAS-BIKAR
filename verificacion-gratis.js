@@ -1,7 +1,7 @@
 /* ============================================================================
    BIKAR · VERIFICACIÓN GRATIS (rostro + DNI, 100% en el navegador)
    Motor: @vladmandic/face-api (TensorFlow.js) vía CDN — sin API keys, sin saldo,
-   verificaciones ilimitadas. Prueba de vida: parpadeo x2 + sonrisa (landmarks).
+   verificaciones ilimitadas. Prueba de vida: parpadeo x1 + sonrisa (landmarks).
    Compara el rostro en vivo contra la foto del DNI (distancia de descriptores).
    Expone: window.BikarVerificacionGratis.abrir({usuario, supabase}) -> Promise<bool>
    ============================================================================ */
@@ -30,8 +30,7 @@
   '.bvg-logo svg{width:18px;height:18px}' +
   '.bvg-top b{font-size:.95rem;font-weight:800;display:block;line-height:1.1}' +
   '.bvg-top small{display:block;font-size:.56rem;font-weight:800;letter-spacing:.24em;color:#6fb1d6;text-transform:uppercase}' +
-  '.bvg-gratis{margin-left:auto;font-size:.58rem;font-weight:900;letter-spacing:.08em;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.55);color:#10b981;white-space:nowrap}' +
-  '.bvg-ico-btn{flex-shrink:0;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f8f9fa;cursor:pointer;display:grid;place-items:center;font-size:14px;transition:all .2s}' +
+    '.bvg-ico-btn{flex-shrink:0;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f8f9fa;cursor:pointer;display:grid;place-items:center;font-size:14px;transition:all .2s}' +
   '.bvg-ico-btn:hover{border-color:#4785A8;color:#6fb1d6}' +
   '.bvg-steps{display:flex;gap:6px;margin:2px 0 14px}' +
   '.bvg-steps span{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.12);transition:background .3s}' +
@@ -186,8 +185,7 @@
         '<div class="bvg-top">' +
           '<span class="bvg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>' +
           '<span><small>BIKAR · Identidad</small><b>Verificación de rostro</b></span>' +
-          '<span class="bvg-gratis">100% GRATIS</span>' +
-          '<button type="button" class="bvg-ico-btn" id="bvg-sonido" title="Sonido"></button>' +
+                    '<button type="button" class="bvg-ico-btn" id="bvg-sonido" title="Sonido"></button>' +
           '<button type="button" class="bvg-ico-btn" id="bvg-cerrar" title="Cerrar" aria-label="Cerrar">✕</button>' +
         '</div>' +
         '<div class="bvg-scroll"><div class="bvg-steps"><span id="bvg-s1"></span><span id="bvg-s2"></span><span id="bvg-s3"></span></div><div id="bvg-cuerpo"></div></div>' +
@@ -230,10 +228,10 @@
     retos = { parpadeos: 0, ojoCerrado: false, sonrisaOk: false, capturando: false };
     cuerpo(
       '<h3 class="bvg-h">Paso 1 · Tu rostro en vivo</h3>' +
-      '<p class="bvg-p">Coloca tu cara dentro del óvalo, con buena luz. Para demostrar que eres una persona real: <b>parpadea 2 veces</b> y <b>sonríe</b>.</p>' +
+      '<p class="bvg-p">Coloca tu cara dentro del óvalo, con buena luz. Para demostrar que eres una persona real: <b>parpadea una vez</b> y <b>sonríe</b>.</p>' +
       '<div class="bvg-camwrap"><video id="bvg-video" autoplay playsinline muted></video><canvas id="bvg-lienzo"></canvas><div class="bvg-aro" id="bvg-aro"></div><div class="bvg-cam-estado" id="bvg-cam-estado">Iniciando cámara…</div></div>' +
       '<div class="bvg-retos">' +
-        '<div class="bvg-reto" id="bvg-r1"><span class="pt" id="bvg-r1n">0/2</span> Parpadea 2 veces</div>' +
+        '<div class="bvg-reto" id="bvg-r1"><span class="pt" id="bvg-r1n">0/1</span> Parpadea una vez</div>' +
         '<div class="bvg-reto" id="bvg-r2"><span class="pt">✓</span> Sonríe</div>' +
       '</div>' +
       '<button type="button" class="bvg-btn sec bvg-file" id="bvg-selfie-archivo">Sin cámara: subir una selfie<input type="file" accept="image/*" id="bvg-selfie-file"></button>' +
@@ -276,21 +274,21 @@
         if (pequeno) { if (est) est.textContent = 'Un poco más cerca…'; return; }
         var lm = det.landmarks;
         var e = (ear(lm.getLeftEye()) + ear(lm.getRightEye())) / 2;
-        if (!retos.parpadeos || retos.parpadeos < 2) {
+        if (!retos.parpadeos || retos.parpadeos < 1) {
           if (e < 0.21) retos.ojoCerrado = true;
           else if (retos.ojoCerrado && e > 0.27) {
             retos.ojoCerrado = false; retos.parpadeos++;
-            var r1n = document.getElementById('bvg-r1n'); if (r1n) r1n.textContent = Math.min(2, retos.parpadeos) + '/2';
+            var r1n = document.getElementById('bvg-r1n'); if (r1n) r1n.textContent = Math.min(1, retos.parpadeos) + '/1';
             sonReto();
-            if (retos.parpadeos >= 2) { var r1 = document.getElementById('bvg-r1'); if (r1) r1.classList.add('hecho'); }
+            if (retos.parpadeos >= 1) { var r1 = document.getElementById('bvg-r1'); if (r1) r1.classList.add('hecho'); }
           }
         }
         if (!retos.sonrisaOk && sonrisa(lm) > 0.42) {
           retos.sonrisaOk = true; sonReto();
           var r2 = document.getElementById('bvg-r2'); if (r2) r2.classList.add('hecho');
         }
-        if (est) est.textContent = !retos.parpadeos || retos.parpadeos < 2 ? 'Mira de frente y parpadea…' : (!retos.sonrisaOk ? '¡Ahora sonríe! 😊' : 'Perfecto, no te muevas…');
-        if (retos.parpadeos >= 2 && retos.sonrisaOk && !retos.capturando) {
+        if (est) est.textContent = !retos.parpadeos || retos.parpadeos < 1 ? 'Mira de frente y parpadea…' : (!retos.sonrisaOk ? '¡Ahora sonríe! 😊' : 'Perfecto, no te muevas…');
+        if (retos.parpadeos >= 1 && retos.sonrisaOk && !retos.capturando) {
           retos.capturando = true;
           await capturarSelfieEnVivo(v);
         }
