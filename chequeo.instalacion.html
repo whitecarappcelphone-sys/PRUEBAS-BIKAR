@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#121212">
+<title>BIKAR · Chequeo de instalación (Verificación Gratis)</title>
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#121212; --panel:#1c1e22; --panel2:#16181c; --text:#f8f9fa; --muted:rgba(248,249,250,.6);
+  --brand:#4785A8; --deep:#2F6079; --soft:rgba(71,133,168,.14); --line:rgba(255,255,255,.09);
+  --ok:#10b981; --warn:#f59e0b; --bad:#ef4444; --info:#6fb1d6;
+  --glass:rgba(24,26,30,.8); --shadow:0 26px 70px rgba(0,0,0,.55);
+}
+body.light{--bg:#f6f3ec;--panel:#ffffff;--panel2:#f1ece1;--text:#1a232c;--muted:#5b6b78;--line:rgba(71,133,168,.2);--glass:rgba(255,255,255,.88);--soft:rgba(71,133,168,.1);--shadow:0 26px 70px rgba(71,133,168,.18)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;
+  background-image:radial-gradient(900px 500px at 10% -10%,rgba(71,133,168,.24),transparent 60%),radial-gradient(760px 480px at 110% 110%,rgba(71,133,168,.16),transparent 60%)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--brand),var(--deep));border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--brand)}
+.top{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;
+  background:var(--glass);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900}
+.brand small{display:block;font-size:.52rem;font-weight:800;letter-spacing:.26em;color:var(--info);text-transform:uppercase}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand),var(--deep));box-shadow:0 8px 20px rgba(71,133,168,.45)}
+.logo svg{width:18px;height:18px}
+.anillo{position:relative;width:44px;height:44px;flex-shrink:0}
+.anillo svg{transform:rotate(-90deg)}
+.anillo b{position:absolute;inset:0;display:grid;place-items:center;font-size:.62rem;font-weight:900;color:var(--info)}
+.url-wrap{flex:1;min-width:220px;display:flex;align-items:center;gap:8px}
+.url-wrap label{font-size:.6rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#inp-base{flex:1;height:38px;padding:0 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--panel2);color:var(--text);font-size:.76rem;outline:none;font-family:ui-monospace,Consolas,monospace}
+#inp-base:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(71,133,168,.2)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;border:1px solid rgba(71,133,168,.5);background:var(--soft);color:var(--info);font-size:.74rem;font-weight:800;cursor:pointer;text-decoration:none;transition:all .18s;font-family:inherit;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);border-color:var(--brand);box-shadow:0 8px 20px rgba(71,133,168,.28)}
+.btn.pri{background:linear-gradient(90deg,var(--brand),var(--deep));color:#fff;border-color:transparent}
+.btn.ok{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.5);color:var(--ok)}
+.btn svg{width:14px;height:14px}
+.ico{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:all .2s}
+.ico:hover{border-color:var(--brand)}
+main{max-width:1120px;margin:0 auto;padding:22px 16px 90px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.col-tit{display:flex;align-items:center;gap:9px;margin:2px 0 12px}
+.col-tit h2{font-size:1.02rem;font-weight:900}
+.col-tit .pill{font-size:.58rem;font-weight:900;letter-spacing:.12em;padding:4px 9px;border-radius:999px;background:var(--soft);border:1px solid rgba(71,133,168,.45);color:var(--info)}
+.veredicto{border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,rgba(71,133,168,.16),rgba(71,133,168,.04) 60%),var(--panel);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);animation:rise .5s ease both}
+.veredicto .estado{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:900}
+.veredicto .estado .dot{width:12px;height:12px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 5px rgba(245,158,11,.18);animation:pulse 1.4s infinite}
+.veredicto.todo-ok .estado .dot{background:var(--ok);box-shadow:0 0 0 5px rgba(16,185,129,.18)}
+.veredicto.hay-fallos .estado .dot{background:var(--bad);box-shadow:0 0 0 5px rgba(239,68,68,.18)}
+.veredicto p{margin-top:7px;font-size:.78rem;line-height:1.55;color:var(--muted)}
+.check{border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:10px;overflow:hidden;transition:border-color .25s;animation:rise .5s ease both}
+.check.ok{border-color:rgba(16,185,129,.45)}
+.check.fail{border-color:rgba(239,68,68,.55)}
+.check.warn{border-color:rgba(245,158,11,.5)}
+.check-cab{display:flex;align-items:center;gap:11px;padding:13px 14px;cursor:pointer}
+.est{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#fff;background:#5b6470;transition:all .25s}
+.check.corriendo .est{background:var(--brand);animation:spin 1s linear infinite;border-radius:50%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.check.corriendo .est::after{content:"";width:14px;height:14px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+.check.corriendo .est span{display:none}
+.check.ok .est{background:var(--ok)}
+.check.warn .est{background:var(--warn)}
+.check.fail .est{background:var(--bad)}
+.check-tit{flex:1;min-width:0}
+.check-tit b{display:block;font-size:.86rem;font-weight:800;line-height:1.3}
+.check-tit small{display:block;margin-top:2px;font-size:.7rem;line-height:1.45;color:var(--muted);word-break:break-word}
+.check.fail .check-tit small{color:#f3b4b4}
+.check-cuerpo{display:none;padding:0 14px 14px 55px}
+.check.abierta .check-cuerpo{display:block;animation:fade .25s ease}
+.fix{font-size:.76rem;line-height:1.6;color:var(--text);border-left:3px solid var(--brand);background:var(--soft);border-radius:0 12px 12px 0;padding:10px 12px;margin-top:6px}
+.fix b{color:var(--info)}
+.fix code{font-family:ui-monospace,Consolas,monospace;font-size:.72rem;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}
+.fix .btn{margin:8px 6px 0 0}
+.datos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dato{font-size:.62rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.dato.bien{color:var(--ok);border-color:rgba(16,185,129,.45)}
+.dato.mal{color:var(--bad);border-color:rgba(239,68,68,.45)}
+/* Flujo (columna derecha) */
+.flujo{position:relative;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:16px;box-shadow:var(--shadow)}
+.flujo::before{content:"";position:absolute;left:31px;top:64px;bottom:20px;width:2px;background:linear-gradient(180deg,var(--brand),rgba(71,133,168,.1))}
+.fstep{position:relative;display:flex;gap:13px;padding:9px 0;opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+.fnum{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--brand),var(--deep));box-shadow:0 0 0 4px var(--panel),0 6px 14px rgba(71,133,168,.4);z-index:1}
+.fstep.especial .fnum{background:linear-gradient(135deg,#10b981,#0b8a63)}
+.ftxt b{display:block;font-size:.82rem;font-weight:800;line-height:1.3}
+.ftxt small{display:block;margin-top:2px;font-size:.7rem;line-height:1.5;color:var(--muted)}
+.ftxt .pantalla{display:inline-block;margin-top:5px;font-size:.66rem;font-weight:800;color:var(--info);background:var(--soft);border:1px dashed rgba(71,133,168,.5);border-radius:8px;padding:3px 8px}
+.aviso-actual{margin-top:12px;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.1);border-radius:14px;padding:12px;font-size:.74rem;line-height:1.55}
+.aviso-actual b{color:var(--warn)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,90px);z-index:99;padding:11px 20px;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--deep));color:#fff;font-size:.8rem;font-weight:800;box-shadow:0 14px 34px rgba(71,133,168,.5);transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+.confeti{position:fixed;top:-14px;width:9px;height:14px;z-index:98;pointer-events:none;border-radius:2px;animation:caer linear forwards}
+@keyframes caer{to{transform:translateY(106vh) rotate(720deg);opacity:.15}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span>BIKAR<small>Chequeo de instalación</small></span></div>
+  <div class="anillo" title="Chequeos obligatorios aprobados">
+    <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/><circle id="aro" cx="22" cy="22" r="18" fill="none" stroke="#6fb1d6" stroke-width="5" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" style="transition:stroke-dashoffset .5s"/></svg>
+    <b id="aro-txt">0/6</b>
+  </div>
+  <div class="url-wrap"><label for="inp-base">Tu sitio</label><input id="inp-base" value="https://cazcadena-cmd.github.io/BIKAR/" spellcheck="false"></div>
+  <button class="btn pri" id="btn-run"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Re-ejecutar</button>
+  <button class="btn ok" id="btn-demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Probar el motor ahora</button>
+  <button class="btn" id="btn-copy">Copiar informe</button>
+  <button class="ico" id="btn-son" title="Sonido">🔊</button>
+  <button class="ico" id="btn-tema" title="Tema">🌓</button>
+</header>
+<main>
+  <section>
+    <div class="col-tit"><h2>Estado real de tu despliegue</h2><span class="pill">EN VIVO · GitHub Pages + Supabase</span></div>
+    <div class="veredicto" id="veredicto">
+      <div class="estado"><span class="dot"></span><span id="veredicto-txt">Comprobando tu instalación…</span></div>
+      <p id="veredicto-sub">Consulto tu index.html publicado, el archivo del motor, tu base de datos y la IA. Cada fila en rojo trae su arreglo exacto.</p>
+    </div>
+    <div id="lista"></div>
+  </section>
+  <aside>
+    <div class="col-tit"><h2>El flujo exacto, paso a paso</h2><span class="pill">LO QUE VERÁ CADA USUARIO</span></div>
+    <div class="flujo" id="flujo">
+      <div class="fstep" style="animation-delay:.05s"><span class="fnum">1</span><div class="ftxt"><b>Entrada (Pasajero, Conductor o Comercio)</b><small>Elige su rol → inicia sesión o crea su cuenta con DNI/correo y contraseña, como siempre.</small></div></div>
+      <div class="fstep" style="animation-delay:.1s"><span class="fnum">2</span><div class="ftxt"><b>Se abre sola la verificación</b><small>Tras “¡Bienvenido…!” o “¡Registro exitoso…!” aparece el modal de identidad de BIKAR.</small><span class="pantalla">“BIKAR · Identidad — Verificación de rostro”</span></div></div>
+      <div class="fstep" style="animation-delay:.15s"><span class="fnum">3</span><div class="ftxt"><b>Carga de la IA (solo la 1ª vez)</b><small>Barra de progreso: descarga ~7 MB de modelos y quedan en caché. Todo corre en su teléfono.</small><span class="pantalla">“Descargando modelos de IA…”</span></div></div>
+      <div class="fstep" style="animation-delay:.2s"><span class="fnum">4</span><div class="ftxt"><b>Paso 1 · Selfie en vivo</b><small>Cámara frontal con óvalo guía. El óvalo se pone verde cuando el rostro está bien encuadrado.</small><span class="pantalla">“Paso 1 · Tu rostro en vivo”</span></div></div>
+      <div class="fstep" style="animation-delay:.25s"><span class="fnum">5</span><div class="ftxt"><b>Prueba de vida real</b><small>Dos retos con contador y sonido: <b>parpadea una vez</b> (0/1→1/1) y <b>sonríe</b>. Esto rechaza fotos estáticas.</small><span class="pantalla">“¡Ahora sonríe! 😊”</span></div></div>
+      <div class="fstep" style="animation-delay:.3s"><span class="fnum">6</span><div class="ftxt"><b>Captura automática</b><small>Al cumplir ambos retos toma 3 cuadros y promedia 128 puntos biométricos. Sin cámara: “subir una selfie” (máximo quedará en revisión).</small></div></div>
+      <div class="fstep" style="animation-delay:.35s"><span class="fnum">7</span><div class="ftxt"><b>Paso 2 · Foto del DNI</b><small>Sube o toma la cara frontal del documento. La IA marca “Rostro detectado ✓ (px)” o pide acercarse si no lo ve.</small><span class="pantalla">“Comparar rostro con DNI”</span></div></div>
+      <div class="fstep" style="animation-delay:.4s"><span class="fnum">8</span><div class="ftxt"><b>Paso 3 · Resultado con medidor</b><small>Anillo de similitud + tus dos fotos lado a lado. Distancia ≤ 0.50 <b>aprobado</b> · ≤ 0.60 <b>en revisión</b> (entra igual) · mayor <b>rechazado</b> → Reintentar.</small><span class="pantalla">“¡Identidad verificada!”</span></div></div>
+      <div class="fstep especial" style="animation-delay:.45s"><span class="fnum">9</span><div class="ftxt"><b>Entra a BIKAR y vale para sus 3 roles</b><small>“Continuar a BIKAR”. La evidencia (selfie recortada) va a tu bucket <b>fotos-perfil/kyc-gratis/</b> y el estado se guarda para <b>todo el DNI</b>: al crear Conductor o Comercio con el mismo DNI, ya aparece verificado.</small></div></div>
+      <div class="fstep" style="animation-delay:.5s"><span class="fnum">10</span><div class="ftxt"><b>Siguientes ingresos</b><small>Con estado aprobado (o en revisión) entra directo con “Identidad verificada ✓”, sin repetir el proceso. Costo por verificación: <b>$0, siempre</b>.</small></div></div>
+      <div class="aviso-actual" id="aviso-actual"><b>Lo que detecté AHORA en tu sitio:</b> <span id="aviso-txt">ejecutando chequeos…</span></div>
+    </div>
+  </aside>
+</main>
+<div id="toast">Listo</div>
+<script>
+(function(){
+'use strict';
+var SB_URL='https://idswjzbrpneordatkqan.supabase.co';
+var SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlkc3dqemJycG5lb3JkYXRrcWFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3OTM2MjMsImV4cCI6MjEwNDM2OTYyM30.GmPqlWn3_EZTy23Oziw_N4DuoKDVAhqr6YHnlKBB2Gw';
+var ESP_VERSION='gratis-1.0', ESP_INDEX_TAM=174121, ESP_MOTOR_TAM=32939;
+var RUTAS_ALT=['public/verificacion-gratis.js','docs/verificacion-gratis.js','js/verificacion-gratis.js','assets/verificacion-gratis.js','src/verificacion-gratis.js','Verificacion-Gratis.js','verificacion_gratis.js','verificacion-gratis.js.txt'];
+var CDN='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13';
+var $=function(id){return document.getElementById(id);};
+var sb=window.supabase?window.supabase.createClient(SB_URL,SB_ANON):null;
+var K='bikar_chequeo_v1'; var prefs={son:true,light:false,base:''};
+try{var p=JSON.parse(localStorage.getItem(K)||'null');if(p)prefs=Object.assign(prefs,p);}catch(e){}
+if(prefs.base)$('inp-base').value=prefs.base;
+document.body.classList.toggle('light',prefs.light);
+function guardar(){prefs.base=$('inp-base').value;try{localStorage.setItem(K,JSON.stringify(prefs));}catch(e){}}
+function base(){var b=$('inp-base').value.trim();if(!/\/$/.test(b))b+='/';return b;}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},2400);}
+/* sonido ligado a filas visibles */
+var ac=null;
+function tono(f,d,v,dl){if(!prefs.son)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(function(){});var t=ac.currentTime+(dl||0);var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.14,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+function sOk(){tono(880,.12,.1);} function sFail(){tono(220,.25,.12);} function sWin(){tono(659,.16,.14);tono(880,.16,.14,.13);tono(1318,.4,.14,.26);}
+function confeti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var cs=['#4785A8','#6fb1d6','#10b981','#f59e0b','#2F6079','#eafcff'];for(var i=0;i<80;i++){var c=document.createElement('i');c.className='confeti';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDuration=(2.2+Math.random()*2.2)+'s';c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);(function(el){setTimeout(function(){el.remove();},5200);})(c);}}
+$('btn-son').addEventListener('click',function(){prefs.son=!prefs.son;this.textContent=prefs.son?'🔊':'🔇';guardar();if(prefs.son)sOk();});
+$('btn-son').textContent=prefs.son?'🔊':'🔇';
+$('btn-tema').addEventListener('click',function(){prefs.light=!prefs.light;document.body.classList.toggle('light',prefs.light);guardar();});
+/* ---------- definiciones de chequeos ---------- */
+var resultados={};
+var CHECKS=[
+ {id:'index',req:true,tit:'1 · Tu index.html publicado es la versión correcta (gratis-1.0)',run:async function(){
+   var r=await fetch(base()+'index.html?ts='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw{d:'HTTP '+r.status+' al pedir index.html',fix:'Revisa la URL de tu sitio arriba (debe ser la carpeta donde vive index.html).'};
+   var txt=await r.text();var m=txt.match(/BIKAR_INICIO_VERSION = '([^']+)'/);var ver=m?m[1]:null;
+   var datos=[['tamaño',txt.length+' B'],['esperado',ESP_INDEX_TAM+' B'],['versión',ver||'no encontrada']];
+   if(ver===ESP_VERSION)return{e:'ok',d:'Versión '+ver+' publicada correctamente.',datos:datos};
+   var era=txt.indexOf('correoYaExiste')>=0?'la de MISMO CORREO / MULTI-ROL (anterior a la biometría)':(txt.indexOf('Didit')>=0?'la de Didit (kyc-1.0)':'una versión antigua');
+   return{e:'fail',d:ver?('Tienes la versión '+ver+', no '+ESP_VERSION+'.'):'Tu index no tiene marcador de versión: es '+era+'.',datos:datos,
+     fix:'Subiste una copia <b>anterior</b> de inicio.html. Abre el <b>último inicio.html entregado</b> (contiene <code>BIKAR_INICIO_VERSION = \'gratis-1.0\'</code> y pesa ~'+ESP_INDEX_TAM+' B), copia <b>todo</b> su contenido y reemplaza por completo tu index.html en GitHub → Commit. Luego Ctrl+F5.',
+     links:[['Editar index.html en GitHub','https://github.com/cazcadena-cmd/BIKAR/edit/main/index.html']]};
+ }},
+ {id:'motor',req:true,tit:'2 · verificacion-gratis.js está publicado junto a index.html',run:async function(){
+   var url=base()+'verificacion-gratis.js?ts='+Date.now();
+   var r=await fetch(url,{cache:'no-store'});var txt=r.ok?await r.text():'';
+   var real=r.ok&&txt.indexOf('BikarVerificacionGratis')>=0;
+   if(real)return{e:'ok',d:'Motor encontrado y válido ('+txt.length+' B).',datos:[['tamaño',txt.length+' B'],['esperado','~'+ESP_MOTOR_TAM+' B']]};
+   var hallado=null;
+   for(var i=0;i<RUTAS_ALT.length;i++){try{var rr=await fetch(base()+RUTAS_ALT[i]+'?ts='+Date.now(),{cache:'no-store'});if(rr.ok){var tt=await rr.text();if(tt.indexOf('BikarVerificacionGratis')>=0){hallado=RUTAS_ALT[i];break;}}}catch(e){}}
+   if(hallado)return{e:'warn',d:'El archivo está en «'+hallado+'», no en la raíz.',fix:'Muévelo a la <b>raíz del repo</b>, en la misma carpeta que index.html, con el nombre exacto <code>verificacion-gratis.js</code> (minúsculas, sin .txt).',datos:[['hallado en',hallado]]};
+   return{e:'fail',d:'HTTP '+r.status+': el archivo NO está publicado en la raíz (probé también '+RUTAS_ALT.length+' rutas alternativas).',
+     fix:'En GitHub: <b>Add file → Upload files</b> en la <b>raíz</b> (donde está index.html) → sube <code>verificacion-gratis.js</code> tal cual → Commit a la rama que publica Pages. Verifica el nombre exacto: minúsculas, guion medio, termina en <b>.js</b>.',
+     links:[['Subir archivo en GitHub','https://github.com/cazcadena-cmd/BIKAR/upload/main'],['Verificar URL del motor',url]]};
+ }},
+ {id:'sql',req:true,tit:'3 · SQL ejecutado: columnas kyc_gratis_* en usuarios',run:async function(){
+   if(!sb)throw{d:'No cargó supabase-js (CDN)',fix:'Revisa tu conexión y recarga.'};
+   var r=await sb.from('usuarios').select('kyc_gratis_estado,kyc_gratis_score,kyc_gratis_fecha,kyc_gratis_selfie').limit(1);
+   if(!r.error)return{e:'ok',d:'Las 4 columnas existen. El resultado se guardará para todo el DNI.',datos:[['columnas','4/4']]};
+   return{e:'fail',d:'Faltan las columnas: '+r.error.message,
+     fix:'Este es el paso que falta si solo subiste archivos: <b>Supabase → SQL Editor → New query</b> → pega <code>bikar-verificacion-gratis.sql</code> (el archivo entregado) → <b>RUN</b>. Es idempotente.',
+     links:[['Abrir SQL Editor','https://supabase.com/dashboard/project/idswjzbrpneordatkqan/sql/new']]};
+ }},
+ {id:'sb',req:true,tit:'4 · Conexión con tu Supabase',run:async function(){
+   var r=await sb.from('usuarios').select('id').limit(1);
+   if(r.error)throw{d:r.error.message,fix:'Revisa que la URL y la anon key de tu proyecto sean las mismas de siempre.'};
+   return{e:'ok',d:'Usuarios accesible con tu llave pública.',datos:[['filas de prueba',(r.data||[]).length]]};
+ }},
+ {id:'ia',req:true,tit:'5 · Motor de IA (face-api) y modelos accesibles',run:async function(){
+   if(!window.faceapi){await new Promise(function(res,rej){var s=document.createElement('script');s.src=CDN+'/dist/face-api.js';s.async=true;s.onload=res;s.onerror=function(){rej({d:'No se pudo cargar face-api.js del CDN',fix:'Tu red bloquea jsdelivr/unpkg. Prueba con datos móviles u otra red.'});};document.head.appendChild(s);setTimeout(function(){if(!window.faceapi)rej({d:'Tiempo de espera agotado cargando la IA',fix:'Reintenta con mejor conexión.'});},15000);});}
+   var m1=await fetch(CDN+'/model/tiny_face_detector_model-weights_manifest.json',{cache:'force-cache'});
+   var m2=await fetch(CDN+'/model/face_recognition_model-weights_manifest.json',{cache:'force-cache'});
+   if(!m1.ok||!m2.ok)throw{d:'Manifiestos de modelos no disponibles',fix:'Reintenta; el CDN puede estar saturado.'};
+   return{e:'ok',d:'IA lista: detector + reconocimiento responden. La 1ª verificación baja ~7 MB y luego queda en caché.'};
+ }},
+ {id:'bucket',req:true,tit:'6 · Bucket de evidencia fotos-perfil',run:async function(){
+   var r=await sb.storage.from('fotos-perfil').list('kyc-gratis',{limit:1});
+   if(!r.error)return{e:'ok',d:'Bucket accesible; las selfies de evidencia se guardarán en kyc-gratis/.'};
+   return{e:'warn',d:'Listado restringido ('+r.error.message+').',fix:'Normal si el bucket no permite listar: la <b>subida</b> del flujo real puede funcionar igual. Pruébalo con «Probar el motor ahora» o el flujo real; si la subida fallara, en Storage → fotos-perfil → Policies permite upload al rol anon (como ya haces con las fotos de perfil).'};
+ }},
+ {id:'entorno',req:false,tit:'7 · Este dispositivo (cámara / sesión / https)',run:async function(){
+   var https=location.protocol==='https:';var cam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+   var ses=null;try{var s=await sb.auth.getSession();ses=s.data&&s.data.session;}catch(e){}
+   var datos=[['https',https?'sí':'no'],['cámara API',cam?'sí':'no'],['sesión',ses?'activa':'no (normal aquí)']];
+   if(!https)return{e:'warn',d:'Abre este chequeo desde tu URL de GitHub Pages (https).',datos:datos,fix:'Las cámaras y el flujo real requieren https:// — usa la URL publicada, no archivos locales.'};
+   return{e:'ok',d:cam?'Listo para probar el motor en este dispositivo.':'Sin API de cámara: el flujo usará “subir selfie”.',datos:datos};
+ }},
+ {id:'demo',req:false,tit:'8 · Prueba real del motor (opcional, recomendada)',run:async function(){
+   return{e:'warn',d:'Pulsa «Probar el motor ahora» arriba: harás el flujo completo (parpadeo + sonrisa + DNI) en modo prueba, sin tocar tu cuenta.',fix:'Requiere que el chequeo 2 esté en verde (el archivo publicado).'};
+ }}
+];
+function fila(c){var d=document.createElement('div');d.className='check';d.id='chk-'+c.id;
+ d.innerHTML='<div class="check-cab"><span class="est"><span>…</span></span><div class="check-tit"><b>'+c.tit+'</b><small>Pendiente</small></div></div><div class="check-cuerpo"></div>';
+ d.querySelector('.check-cab').addEventListener('click',function(){d.classList.toggle('abierta');});
+ $('lista').appendChild(d);return d;}
+function pintar(c,res){var d=$('chk-'+c.id);d.classList.remove('corriendo','ok','warn','fail');d.classList.add(res.e);
+ d.querySelector('.est').innerHTML='<span>'+(res.e==='ok'?'✓':res.e==='warn'?'!':'✗')+'</span>';
+ d.querySelector('.check-tit small').textContent=res.d||'';
+ var cuerpo=d.querySelector('.check-cuerpo');var html='';
+ if(res.datos){html+='<div class="datos">'+res.datos.map(function(x){return '<span class="dato">'+x[0]+': <b>'+x[1]+'</b></span>';}).join('')+'</div>';}
+ if(res.fix){html+='<div class="fix">'+res.fix;if(res.links){html+='<div>'+res.links.map(function(l){return '<a class="btn" target="_blank" rel="noopener" href="'+l[1]+'">'+l[0]+'</a>';}).join('')+'</div>';}html+='</div>';}
+ cuerpo.innerHTML=html;
+ if(res.e==='fail')d.classList.add('abierta');
+ resultados[c.id]=res;}
+function progreso(){var req=CHECKS.filter(function(c){return c.req;});var ok=req.filter(function(c){return resultados[c.id]&&resultados[c.id].e==='ok';}).length;
+ $('aro-txt').textContent=ok+'/'+req.length;var C=113;$('aro').style.strokeDashoffset=C*(1-ok/req.length);
+ var fallos=req.filter(function(c){return resultados[c.id]&&resultados[c.id].e==='fail';});
+ var v=$('veredicto');v.classList.remove('todo-ok','hay-fallos');
+ if(fallos.length){v.classList.add('hay-fallos');$('veredicto-txt').textContent='Aún NO está bien: '+fallos.length+' paso(s) por corregir';$('veredicto-sub').textContent='Abre las filas rojas: cada una trae el clic exacto para arreglarlo. Luego pulsa Re-ejecutar.';sFail();}
+ else if(ok===req.length){v.classList.add('todo-ok');$('veredicto-txt').textContent='¡Instalación CORRECTA! Todo en verde';$('veredicto-sub').textContent='Tu flujo gratuito está operativo. Haz la prueba real con «Probar el motor ahora» y luego desde tu app.';if(!progreso._win){progreso._win=true;sWin();confeti();}}
+ else{$('veredicto-txt').textContent='Comprobando… '+ok+'/'+req.length+' en verde';}
+ var idx=resultados.index,mot=resultados.motor,sql=resultados.sql;var msgs=[];
+ if(idx&&idx.e!=='ok')msgs.push('tu index publicado es una versión ANTERIOR (sube el último inicio.html, el que dice gratis-1.0)');
+ if(mot&&mot.e!=='ok')msgs.push('verificacion-gratis.js NO está en la raíz (súbelo junto a index.html)');
+ if(sql&&sql.e!=='ok')msgs.push('falta ejecutar bikar-verificacion-gratis.sql en Supabase');
+ $('aviso-txt').innerHTML=msgs.length?msgs.join(' · ')+' . Corrige y pulsa <b>Re-ejecutar</b>.':'todo lo esencial está en su lugar. 🎉';}
+var corriendo=false;
+async function ejecutar(){if(corriendo)return;corriendo=true;guardar();progreso._win=false;resultados={};
+ CHECKS.forEach(function(c){var d=$('chk-'+c.id)||fila(c);d.className='check corriendo';d.querySelector('.check-tit small').textContent='Comprobando…';d.querySelector('.est').innerHTML='<span></span>';});
+ for(var i=0;i<CHECKS.length;i++){var c=CHECKS[i];try{var res=await c.run();pintar(c,res);if(res.e==='ok')sOk();}catch(e){pintar(c,{e:'fail',d:(e&&e.d)||(e&&e.message)||'Error',fix:e&&e.fix,links:e&&e.links});}progreso();}
+ corriendo=false;}
+$('btn-run').addEventListener('click',ejecutar);
+$('inp-base').addEventListener('change',ejecutar);
+/* informe */
+$('btn-copy').addEventListener('click',function(){var txt='CHEQUEO BIKAR · '+new Date().toLocaleString('es-PE')+'\nSitio: '+base()+'\n';
+ CHECKS.forEach(function(c){var r=resultados[c.id]||{e:'—',d:'sin ejecutar'};txt+='['+r.e.toUpperCase()+'] '+c.tit+' — '+(r.d||'')+'\n';});
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Informe copiado ✓ pégalo en el chat si necesitas ayuda');});}else{toast('No se pudo copiar');}});
+/* prueba real del motor (no toca la cuenta) */
+$('btn-demo').addEventListener('click',async function(){
+ try{
+  if(!window.BikarVerificacionGratis){await new Promise(function(res,rej){var s=document.createElement('script');s.src=base()+'verificacion-gratis.js?ts='+Date.now();s.onload=function(){window.BikarVerificacionGratis?res():rej(new Error('El archivo no contiene el motor'));};s.onerror=function(){rej(new Error('404: sube verificacion-gratis.js a la raíz (chequeo 2)'));};document.head.appendChild(s);});}
+  toast('Modo prueba: no se guarda en tu cuenta');
+  var ok=await window.BikarVerificacionGratis.abrir({usuario:{id:'DEMO',numero_documento:'DEMO-'+Date.now(),nombre:'Prueba BIKAR'},supabase:null});
+  pintar(CHECKS[7],{e:ok?'ok':'warn',d:ok?'Flujo completo probado en este dispositivo (selfie con vida + DNI + resultado). No se guardó en tu cuenta.':'Prueba cerrada antes de terminar. Puedes repetirla cuando quieras.'});
+  if(ok)sOk();
+ }catch(e){toast(e.message||'No se pudo abrir el motor');pintar(CHECKS[7],{e:'fail',d:e.message,fix:'Primero pon en verde el chequeo 2 (archivo en la raíz).'});}
+});
+ejecutar();
+})();
+</script>
+</body>
+</html>
