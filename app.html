@@ -1264,6 +1264,12 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             Cambiar tema
           </button>
+          <button type="button" class="btn-mini" id="btn-perfil-foto" title="Cambiar foto de perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Cambiar foto
+          </button>
+          <input type="file" id="foto-camara" accept="image/*" capture="user" style="display:none">
+          <input type="file" id="foto-galeria" accept="image/*" style="display:none">
         </div>
       </div>
     </div>
@@ -2615,6 +2621,38 @@
     inicializarTema();
     $('btn-theme-toggle').addEventListener('click', alternarTema);
     $('btn-perfil-tema').addEventListener('click', alternarTema);
+    /* ---- Cambiar foto de perfil (cámara o galería, todos los roles) ---- */
+    $('btn-perfil-foto').addEventListener('click', () => {
+      const usarCamara = /Android|iPhone|iPad|Móvil|Mobile/i.test(navigator.userAgent) && confirm('¿Tomar una foto ahora?\nAceptar = cámara · Cancelar = galería');
+      $(usarCamara ? 'foto-camara' : 'foto-galeria').click();
+    });
+    async function procesarNuevaFoto(file) {
+      if (!file || !usuarioActual) return;
+      mostrarToast('Procesando foto…');
+      const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
+      const c = document.createElement('canvas'); const MAX = 480;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } } else { if (h > MAX) { w *= MAX / h; h = MAX; } }
+      c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+      let url = c.toDataURL('image/jpeg', 0.82);
+      try {
+        const ruta = 'perfiles/' + (usuarioActual.numero_documento || usuarioActual.id) + '_' + Date.now() + '.jpg';
+        const up = await db.storage.from('fotos-perfil').upload(ruta, blob, { contentType: 'image/jpeg', upsert: true });
+        if (!up.error) { const pu = db.storage.from('fotos-perfil').getPublicUrl(ruta); url = (pu.data && pu.data.publicUrl) || url; }
+      } catch (e) {}
+      try {
+        const doc = String(usuarioActual.numero_documento || '').trim();
+        let q = db.from('usuarios').update({ foto: url });
+        q = doc ? q.eq('numero_documento', doc) : q.eq('id', usuarioActual.id);
+        await q;
+      } catch (e) {}
+      usuarioActual.foto = url; guardarSesion();
+      fotoHeader.src = url; const g = $('perfil-foto-grande'); if (g) g.src = url;
+      mostrarToast('Foto de perfil actualizada ✓');
+    }
+    ['foto-camara','foto-galeria'].forEach(id => $(id).addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value=''; if (f) procesarNuevaFoto(f); }));
     /* ============================ ESTADO CONDUCTOR ============================ */
     function inicializarEstadoConductor() {
       const guardado = lsGet(K_ESTADO_CONDUCTOR);
@@ -3087,6 +3125,12 @@
           const grupoPrevio = estadosViajeVistos.get(String(viaje.id));
           const grupoActual = grupoEstadoViaje(est);
           estadosViajeVistos.set(String(viaje.id), grupoActual);
+          try {
+            if (String(viaje.metodo_pago || '').toLowerCase().indexOf('bikar') >= 0 && viaje.estado_pago === 'retenido') {
+              if (esFinalizado && !/cancel/.test(est)) db.rpc('bikar_billetera_confirmar_viaje', { p_viaje_id: String(viaje.id) }).catch(() => {});
+              else if (/cancel|rechaz|anul/.test(est)) db.rpc('bikar_billetera_liberar_viaje', { p_viaje_id: String(viaje.id), p_motivo: 'cancelado' }).then(() => asegurarBilleteraPersona()).catch(() => {});
+            }
+          } catch (e2) {}
           if (grupoPrevio !== undefined && grupoPrevio !== grupoActual) anunciarEstadoViaje(viaje.id, grupoActual, viaje, false);
           const esFinalizado = /finaliz|complet|termin|conclu|cancel|rechaz|anul/.test(est);
           const esPaso1 = ['solicitado', 'buscando', 'pendiente'].includes(est);
@@ -3184,6 +3228,7 @@
       if (error) { mostrarToast('No se pudo cancelar: ' + error.message, '!'); return; }
       mostrarToast('Viaje cancelado', '✓');
       estadosViajeVistos.set(String(v.id), 'cancelado');
+      try { if (String(v.metodo_pago || '').toLowerCase().indexOf('bikar') >= 0) { await db.rpc('bikar_billetera_liberar_viaje', { p_viaje_id: String(v.id), p_motivo: 'cancelado por el pasajero' }); asegurarBilleteraPersona(); mostrarToast('Saldo devuelto a tu Billetera BIKAR ✓'); } } catch (e) {}
       huboViajeActivo = false;
       viajeActivoPasajero = null;
       await verificarViajeEnProgresoUsuario();
@@ -3311,6 +3356,7 @@
         window.location.href = "index.html";
         return;
       }
+      if (!(await desbloqueoRostro(usuario))) return;
       fotoHeader.src = fotoDeUsuario(usuario);
       perfilSuperior.classList.remove('oculto');
       const esPasajero = String(usuario.tipo_usuario || '').toLowerCase() !== 'conductor';
@@ -3334,6 +3380,7 @@
           renderizarConductorInactivo();
         }
         await verificarViajeEnProgresoUsuario();
+        revisarDocumentosConductor();
       } else {
         modoActual = 'pasajero';
         uiConductor.classList.add('oculto');
@@ -3461,6 +3508,39 @@
       if (menuPerfil.contains(e.target) || perfilSuperior.contains(e.target)) return;
       cerrarMenuPerfil();
     });
+    /* ============================ VENCIMIENTOS DE DOCUMENTOS (conductor) ============================ */
+    let vencimientosDocs = [];
+    function calcularVencimientos(doc) {
+      const lista = []; if (!doc) return lista;
+      const hoy = new Date();
+      const sumar = (f, meses) => { const d = new Date(f); d.setMonth(d.getMonth() + meses); return d; };
+      const dias = (d) => Math.ceil((d - hoy) / 86400000);
+      if (doc.antecedente_policial) {
+        const base = doc.antecedente_fecha || doc.created_at;
+        if (base) { const v = sumar(base, 6); const dl = dias(v);
+          lista.push({ nombre: 'Antecedentes policiales', vence: v, dias: dl,ciclo: 'cada 6 meses', aviso: dl <= 8 }); }
+      }
+      if (doc.soat_fecha_emision) { const v = sumar(doc.soat_fecha_emision + 'T12:00:00', 12); const dl = dias(v);
+        lista.push({ nombre: 'SOAT', vence: v, dias: dl, ciclo: 'anual', aviso: dl <= 8 }); }
+      if (doc.requiere_revision_tecnica && doc.revision_fecha_emision) { const v = sumar(doc.revision_fecha_emision + 'T12:00:00', 12); const dl = dias(v);
+        lista.push({ nombre: 'Revisión técnica', vence: v, dias: dl, ciclo: 'anual', aviso: dl <= 8 }); }
+      return lista;
+    }
+    async function revisarDocumentosConductor() {
+      try {
+        if (!db || !usuarioActual || String(usuarioActual.tipo_usuario).toLowerCase() !== 'conductor') return;
+        let filas = await consultarFilas('documentos_conductor', '*', 'usuario_id', usuarioActual.id);
+        if (!filas.length) { const cid = await resolverConductorId(usuarioActual); if (cid != null) filas = await consultarFilas('documentos_conductor', '*', 'conductor_id', cid); }
+        const doc = filas.sort((a,b)=>Number(b.id||0)-Number(a.id||0))[0];
+        vencimientosDocs = calcularVencimientos(doc);
+        const urgentes = vencimientosDocs.filter(x => x.aviso);
+        if (urgentes.length) {
+          const txt = urgentes.map(x => x.nombre + (x.dias < 0 ? ' VENCIDO' : ' vence en ' + x.dias + ' días')).join(' · ');
+          mostrarToast('📄 Renueva: ' + txt, '!');
+          notificarSistema('📄 Documentos por renovar', txt, { tag: 'bikar-docs', forzar: false });
+        }
+      } catch (e) {}
+    }
     /* ============================ CAMBIO DE ROL (mismo DNI) ============================
        Debajo de «Cerrar sesión» se muestra un botón grande por cada OTRO rol que el
        usuario tenga creado en INICIO (pasajero / conductor / comercio con el mismo
@@ -3580,8 +3660,10 @@
           const ingreso = monto >= 0;
           const tit = m.tipo === 'recarga' ? 'Recarga · Mercado Pago'
             : (m.tipo === 'pago_viaje' ? 'Pago de viaje' + (m.viaje_id ? ' #' + m.viaje_id : '')
+            : (m.tipo === 'retencion' ? 'Retención de viaje' + (m.viaje_id ? ' #' + m.viaje_id : '')
+            : (m.tipo === 'reembolso' ? 'Reembolso de viaje' + (m.viaje_id ? ' #' + m.viaje_id : '')
             : (m.tipo === 'transferencia_recibida' ? 'Transferencia recibida'
-            : (m.tipo === 'transferencia_enviada' ? 'Transferencia enviada' : 'Movimiento')));
+            : (m.tipo === 'transferencia_enviada' ? 'Transferencia enviada' : 'Movimiento')))));
           const f = m.created_at ? new Date(m.created_at) : null;
           const sub = (f && !isNaN(f) ? textoFecha(f) : 'Sin fecha') + (m.mp_payment_id ? ' · MP ' + m.mp_payment_id : '');
           const est = String(m.estado || 'pendiente').toLowerCase();
@@ -3658,6 +3740,30 @@
         btn.disabled = false; btn.textContent = 'Pagar con Mercado Pago';
       }
     });
+    /* ============================ DESBLOQUEO POR ROSTRO AL ABRIR ============================ */
+    let promesaMotorRostro = null;
+    function cargarMotorRostro() {
+      if (window.BikarVerificacionGratis) return Promise.resolve();
+      if (!promesaMotorRostro) promesaMotorRostro = new Promise((res, rej) => {
+        const sc = document.createElement('script'); sc.src = 'verificacion-gratis.js';
+        sc.onload = () => window.BikarVerificacionGratis ? res() : rej(new Error('motor'));
+        sc.onerror = () => { promesaMotorRostro = null; rej(new Error('sin motor')); };
+        document.head.appendChild(sc);
+      });
+      return promesaMotorRostro;
+    }
+    async function desbloqueoRostro(usuario) {
+      try { if (sessionStorage.getItem('bikar_face_ok') === '1') return true; } catch (e) { return true; }
+      const est = String(usuario.kyc_gratis_estado || '').toLowerCase();
+      if (!usuario.kyc_gratis_selfie && est !== 'aprobado' && est !== 'revision') return true; // aún no verificado: puerta en INICIO
+      try {
+        await cargarMotorRostro();
+        const ok = await window.BikarVerificacionGratis.abrir({ usuario: usuario, supabase: db, modo: 'rostro' });
+        if (ok) { try { sessionStorage.setItem('bikar_face_ok', '1'); localStorage.removeItem('bikar_bloqueo_rostro'); } catch (e) {} return true; }
+        try { localStorage.setItem('bikar_bloqueo_rostro', '1'); } catch (e) {}
+        window.location.href = 'index.html'; return false;
+      } catch (e) { mostrarToast('Verificación de rostro no disponible: sube verificacion-gratis.js', '!'); return true; }
+    }
     /* ============================ BILLETERA P2P: ID · ALIAS · QR · TRANSFERENCIAS ============================ */
     const fmtSaldo = (n) => 'S/ ' + (Number(n) || 0).toFixed(2);
     const urlQrBase = () => (location.protocol.indexOf('http') === 0 ? urlAppBase() : 'https://cazcadena-cmd.github.io/BIKAR/app.html');
@@ -4035,13 +4141,15 @@
       politicas_aceptadas:'Políticas aceptadas', acepto_politicas:'Políticas aceptadas', acepta_politicas:'Políticas aceptadas',
       politica_aceptada:'Políticas aceptadas', terminos_aceptados:'Términos aceptados', acepto_terminos:'Términos aceptados',
       fecha_aceptacion_politicas:'Fecha de aceptación de políticas', tipo_documento:'Tipo de documento', numero_documento:'N° de documento',
-      created_at:'Fecha de registro', creado_en:'Fecha de registro', fecha_registro:'Fecha de registro'
+      created_at:'Fecha de registro', creado_en:'Fecha de registro', fecha_registro:'Fecha de registro',
+      kyc_gratis_score:'KYC Score', kyc_gratis_fecha:'KYC Fecha'
     };
     const OCULTAS = [
       'id', 'auth_user_id', 'conductor_id', 'usuario_id', 'user_id', 'id_usuario', 'id_conductor',
       'authuserid', 'conductorid', 'usuarioid', 'pass', 'password', 'contrasena', 'contraseña',
       'clave', 'token', 'hash', 'foto', 'foto_url', 'avatar', 'imagen', 'foto_perfil', 'docvehiculo',
-      'conductor_activo', 'ultima_conexion', 'recibe_push', 'cancelado_por', 'cancelado_en'
+      'conductor_activo', 'ultima_conexion', 'recibe_push', 'cancelado_por', 'cancelado_en',
+      'kyc_gratis_estado', 'kyc_gratis_selfie'
     ];
     function valorLegible(clave, valor) {
       if (/^(politicas?_aceptadas?|acepto_politicas|acepta_politicas|terminos_aceptados|acepto_terminos)$/i.test(String(clave))) return 'Sí';
@@ -4136,6 +4244,16 @@
         const datosDoc = Object.assign({}, doc);
         delete datosDoc.tipo_servicio;
         extra.appendChild(construirGrupo('Datos del vehículo', datosDoc));
+        if (vencimientosDocs.length) {
+          const t = document.createElement('div'); t.className = 'perfil-seccion-titulo'; t.textContent = 'Vencimientos de documentos';
+          const box = document.createElement('div'); box.className = 'perfil-datos';
+          box.innerHTML = vencimientosDocs.map(x => {
+            const col = x.dias < 0 ? '#ef4444' : (x.dias <= 8 ? '#f59e0b' : 'var(--primary-color)');
+            const est = x.dias < 0 ? 'VENCIDO' : (x.dias <= 8 ? 'Renovar en ' + x.dias + ' días' : 'Vigente');
+            return '<div class="perfil-dato"><span class="perfil-dato-label">' + x.nombre + '</span><span class="perfil-dato-valor" style="color:' + col + '">' + est + '<small style="display:block;color:var(--muted-text);font-weight:600">Hasta ' + x.vence.toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'}) + '</small></span></div>';
+          }).join('');
+          extra.appendChild(t); extra.appendChild(box);
+        }
       }
       if (esCond) {
         const activosBeneficios = BENEFICIOS_CATALOGO.filter(([k]) => beneficiosConductor[k] === true);
@@ -5248,7 +5366,7 @@
       };
       if (servicio.conMascota) registro.con_mascota = true;
       if (servicio.metodoPago) registro.metodo_pago = servicio.metodoPago;   // 'efectivo' | 'billetera' | 'bikar'
-      if (servicio.metodoPago === 'bikar') registro.estado_pago = 'pendiente';   // se marca 'pagado' al descontar el saldo
+      if (servicio.metodoPago === 'bikar') registro.estado_pago = 'retenido';   // se cobra al FINALIZAR; si cancela, se devuelve
       registro.tarifa_base = Number(servicio.tarifaBase || servicio.tarifa || 0);
       registro.paradas = Array.isArray(servicio.paradas) ? servicio.paradas : [];
       registro.paradas_total = Number(servicio.paradasTotal || 0);
@@ -5285,7 +5403,7 @@
       /* ---- Billetera BIKAR: descuento atómico del saldo (RPC) antes de avisar a los conductores ---- */
       if (servicio.metodoPago === 'bikar' && data && data.length) {
         const viajeNuevo = data[0];
-        const { data: saldoNuevo, error: errPago } = await db.rpc('bikar_billetera_pagar_viaje', {
+        const { data: saldoNuevo, error: errPago } = await db.rpc('bikar_billetera_retener_viaje', {
           p_viaje_id: String(viajeNuevo.id),
           p_pasajero_id: String(usuarioActual ? (usuarioActual.id || usuarioActual.Id) : PASAJERO_ID_PRUEBA)
         });
@@ -5300,7 +5418,7 @@
           return;
         }
         if (usuarioActual) { usuarioActual.saldo_billetera = Number(saldoNuevo); guardarSesion(); }
-        mostrarToast('Pago descontado de tu Billetera BIKAR · ' + formatoMoneda(servicio.tarifa));
+        mostrarToast('Saldo retenido · se cobra al finalizar el viaje · ' + formatoMoneda(servicio.tarifa));
       }
       mostrarToast(servicio.etiqueta + ' solicitado con éxito');
       cerrarPanelServicios();
