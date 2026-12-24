@@ -82,6 +82,41 @@
   '.bvg-pop{animation:bvgPop .35s ease both}' +
   '@media (prefers-reduced-motion:reduce){#bvg-ov.on,.bvg-pop{animation:none}.bvg-spin{animation-duration:2s}}';
 
+  /* ---------------- DESBLOQUEO CON SONRISA (interfaz propia, simple) ---------------- */
+  var cssUnlock = '' +
+  '#bvg-unlock{position:fixed;inset:0;z-index:4200;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(700px 460px at 50% -10%,rgba(71,133,168,.35),transparent 60%),rgba(8,12,17,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
+  '#bvg-unlock.on{display:flex;animation:bvgFade .25s ease}' +
+  '.bvu-card{position:relative;width:min(92vw,340px);border-radius:28px;padding:26px 22px 20px;text-align:center;color:#f8f9fa;font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,rgba(28,32,38,.96),rgba(16,19,24,.96));border:1px solid rgba(111,177,214,.35);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04) inset;animation:bvgPop .35s ease both}' +
+  'body.light .bvu-card,#bvg-unlock.claro .bvu-card{background:linear-gradient(180deg,#ffffff,#f2ede2);color:#1a232c;border-color:rgba(71,133,168,.35)}' +
+  '.bvu-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between}' +
+  '.bvu-ico{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:inherit;cursor:pointer;font-size:14px;display:grid;place-items:center;transition:all .2s}' +
+  '.bvu-ico:hover{border-color:#6fb1d6}' +
+  '.bvu-kicker{font-size:.56rem;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#6fb1d6;margin:6px 0 14px}' +
+  '.bvu-ring{position:relative;width:212px;height:212px;margin:0 auto}' +
+  '.bvu-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}' +
+  '.bvu-video{position:absolute;inset:10px;width:192px;height:192px;border-radius:50%;object-fit:cover;transform:scaleX(-1);background:#000}' +
+  '.bvu-foto{position:absolute;inset:10px;width:192px;height:192px;border-radius:50%;object-fit:cover;background:#000;display:none}' +
+  '.bvu-ring .track{stroke:rgba(255,255,255,.14)}' +
+  '.bvu-ring .fill{stroke:#6fb1d6;stroke-linecap:round;transition:stroke-dashoffset .18s linear,stroke .3s}' +
+  '.bvu-ring.ok .fill{stroke:#10b981}' +
+  '.bvu-ring.ok{animation:bvgPop .35s ease}' +
+  '.bvu-emoji{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:1.6rem;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}' +
+  '.bvu-h{font-size:1.22rem;font-weight:900;margin:18px 0 4px;letter-spacing:-.01em}' +
+  '.bvu-p{font-size:.8rem;line-height:1.5;color:rgba(248,249,250,.62);min-height:2.4em}' +
+  'body.light .bvu-p,#bvg-unlock.claro .bvu-p{color:#5b6b78}' +
+  '.bvu-p b{color:#6fb1d6}' +
+  '.bvu-btn{margin-top:12px;width:100%;padding:12px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:.88rem;color:#fff;background:linear-gradient(90deg,#4785A8,#2F6079);box-shadow:0 10px 24px rgba(71,133,168,.4);display:none}' +
+  '.bvu-btn.on{display:block;animation:bvgFade .25s ease}' +
+  '.bvu-btn.sec{background:transparent;border:1px solid rgba(255,255,255,.22);box-shadow:none;font-size:.74rem;color:inherit;margin-top:8px}' +
+  '#bvg-unlock.claro .bvu-btn.sec{border-color:rgba(71,133,168,.4)}' +
+  '.bvu-pie{margin-top:14px;font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,249,250,.4)}' +
+  '#bvg-unlock.claro .bvu-pie{color:#8a97a3}' +
+  '.bvu-spin{position:absolute;inset:10px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5)}' +
+  '.bvu-spin i{width:44px;height:44px;border-radius:50%;border:4px solid rgba(111,177,214,.25);border-top-color:#6fb1d6;animation:bvgSpin 1s linear infinite;display:block}' +
+  '.bvu-shake{animation:bvuShake .4s ease}' +
+  '@keyframes bvuShake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}' +
+  '@media (prefers-reduced-motion:reduce){.bvu-card,.bvu-ring.ok{animation:none}.bvu-ring .fill{transition:none}}';
+
   /* ---------------- audio (ligado a eventos visibles, con mute) ---------------- */
   var ac = null, sonidosOn = true;
   try { sonidosOn = localStorage.getItem('bvg_sonido') !== 'off'; } catch (e) {}
@@ -575,6 +610,163 @@
     document.getElementById('bvg-salir').addEventListener('click', function () { cerrar(false); });
   }
 
+  /* ---------------- Desbloqueo con sonrisa: una sola acción, sin DNI ---------------- */
+  var uOv = null, uStream = null, uTimer = null, uResolviendo = null, uHold = 0, uFallos = 0, uCerrado = false;
+  function uCerrar(val) {
+    if (uCerrado) return; uCerrado = true;
+    if (uTimer) { clearInterval(uTimer); uTimer = null; }
+    if (uStream) { uStream.getTracks().forEach(function (t) { t.stop(); }); uStream = null; }
+    if (uOv) uOv.classList.remove('on');
+    if (uResolviendo) { var r = uResolviendo; uResolviendo = null; r(val); }
+  }
+  function uTema() {
+    return document.body.classList.contains('light') || (!document.body.classList.contains('dark-mode') && !document.body.classList.contains('dark-theme'));
+  }
+  function uSet(prog, txt, emoji) {
+    var C = 2 * Math.PI * 100;
+    var f = document.getElementById('bvu-fill'); if (f) { f.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(1, prog))); }
+    var p = document.getElementById('bvu-p'); if (p && txt != null) p.innerHTML = txt;
+    var e = document.getElementById('bvu-emoji'); if (e && emoji != null) e.textContent = emoji;
+  }
+  async function uGuardarReferenciaNueva() {
+    guardarReferenciaLocal();
+    try {
+      if (!ctxSupabase || !selfieCanvas) return;
+      var u = ctxUsuario || {}; var doc = String(u.numero_documento || '').trim();
+      var blob = await new Promise(function (r) { selfieCanvas.toBlob(r, 'image/jpeg', 0.82); });
+      if (!blob) return;
+      var ruta = 'kyc-gratis/unlock_' + (doc || u.id || 'user') + '_' + Date.now() + '.jpg';
+      var up = await ctxSupabase.storage.from('fotos-perfil').upload(ruta, blob, { contentType: 'image/jpeg', upsert: true });
+      if (up.error) return;
+      var pu = ctxSupabase.storage.from('fotos-perfil').getPublicUrl(ruta);
+      var url = pu && pu.data && pu.data.publicUrl; if (!url) return;
+      var q = ctxSupabase.from('usuarios').update({ kyc_gratis_selfie: url }).is('kyc_gratis_selfie', null);
+      q = doc ? q.eq('numero_documento', doc) : q.eq('id', u.id);
+      await q;
+    } catch (e) {}
+  }
+  async function uCapturarYEntrar(video, refs) {
+    var ring = document.getElementById('bvu-ring'); if (ring) ring.classList.add('ok');
+    uSet(1, refs.length ? 'Comparando…' : 'Guardando tu rostro de desbloqueo…', '✅');
+    sonReto();
+    var descs = [];
+    for (var i = 0; i < 2; i++) {
+      try { var d = await window.faceapi.detectSingleFace(video, opts()).withFaceLandmarks().withFaceDescriptor(); if (d) descs.push(d); } catch (e) {}
+      await new Promise(function (r) { setTimeout(r, 140); });
+    }
+    if (!descs.length) { uFallo('Acércate un poco más y sonríe de nuevo'); return; }
+    var desc = promedioDescriptores(descs);
+    var frame = document.createElement('canvas'); frame.width = video.videoWidth; frame.height = video.videoHeight;
+    var fx = frame.getContext('2d'); fx.translate(frame.width, 0); fx.scale(-1, 1); fx.drawImage(video, 0, 0);
+    var box = descs[0].detection.box; var boxE = { x: frame.width - box.x - box.width, y: box.y, width: box.width, height: box.height };
+    selfieDescriptor = desc; selfieCanvas = recortarRostro(frame, boxE, 0.45, 320);
+    var foto = document.getElementById('bvu-foto'); if (foto) { foto.src = selfieCanvas.toDataURL('image/jpeg', 0.85); foto.style.display = 'block'; }
+    if (!refs.length) {
+      await uGuardarReferenciaNueva();
+      if (uTimer) { clearInterval(uTimer); uTimer = null; }
+      document.getElementById('bvu-h').textContent = '¡Rostro registrado! ✓';
+      uSet(1, 'Desde ahora, al abrir BIKAR solo <b>sonríes</b> y entras.', '😊');
+      sonExito(); setTimeout(function () { uCerrar(true); }, 1100); return;
+    }
+    var dist = Infinity; for (var k = 0; k < refs.length; k++) { var dd = window.faceapi.euclideanDistance(desc, refs[k]); if (dd < dist) dist = dd; }
+    if (dist <= UMBRAL_REVISION) {
+      guardarReferenciaLocal();
+      if (uTimer) { clearInterval(uTimer); uTimer = null; }
+      document.getElementById('bvu-h').textContent = '¡Hola de nuevo!';
+      uSet(1, 'Entrando a BIKAR…', '😊'); sonExito();
+      setTimeout(function () { uCerrar(true); }, 900);
+    } else {
+      uFallos++;
+      if (uFallos >= 3) {
+        uSet(0, 'No logro reconocerte. Puedes reintentar o hacer la verificación completa una sola vez.', '🤔');
+        var bFull = document.getElementById('bvu-full'); if (bFull) bFull.classList.add('on');
+      } else uFallo('No te reconocí. Mira de frente, con luz, y sonríe 😊');
+    }
+  }
+  function uFallo(msg) {
+    var card = document.querySelector('.bvu-card'); if (card) { card.classList.remove('bvu-shake'); void card.offsetWidth; card.classList.add('bvu-shake'); }
+    var ring = document.getElementById('bvu-ring'); if (ring) ring.classList.remove('ok');
+    uHold = 0; sonError(); uSet(0, msg, '😊');
+  }
+  function abrirDesbloqueoSonrisa() {
+    uCerrado = false; uHold = 0; uFallos = 0;
+    if (!uOv) {
+      var st = document.createElement('style'); st.textContent = cssUnlock; document.head.appendChild(st);
+      uOv = document.createElement('div'); uOv.id = 'bvg-unlock';
+      var C = 2 * Math.PI * 100;
+      uOv.innerHTML =
+        '<div class="bvu-card">' +
+          '<div class="bvu-top"><button type="button" class="bvu-ico" id="bvu-son" title="Sonido"></button><button type="button" class="bvu-ico" id="bvu-x" title="Cerrar">✕</button></div>' +
+          '<div class="bvu-kicker">BIKAR · Desbloqueo con sonrisa</div>' +
+          '<div class="bvu-ring" id="bvu-ring">' +
+            '<svg width="212" height="212" viewBox="0 0 212 212"><circle class="track" cx="106" cy="106" r="100" fill="none" stroke-width="7"/><circle class="fill" id="bvu-fill" cx="106" cy="106" r="100" fill="none" stroke-width="7" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' +
+            '<video class="bvu-video" id="bvu-video" autoplay playsinline muted></video>' +
+            '<img class="bvu-foto" id="bvu-foto" alt="Tu rostro">' +
+            '<div class="bvu-spin" id="bvu-spin"><i></i></div>' +
+            '<span class="bvu-emoji" id="bvu-emoji">😊</span>' +
+          '</div>' +
+          '<div class="bvu-h" id="bvu-h">Sonríe para entrar</div>' +
+          '<p class="bvu-p" id="bvu-p">Preparando cámara…</p>' +
+          '<button type="button" class="bvu-btn" id="bvu-retry">Reintentar</button>' +
+          '<button type="button" class="bvu-btn sec" id="bvu-full">Verificación completa (una sola vez)</button>' +
+          '<button type="button" class="bvu-btn sec" id="bvu-salir">Cerrar sesión</button>' +
+          '<div class="bvu-pie">Solo tu sonrisa · sin documento · sin parpadeo</div>' +
+        '</div>';
+      document.body.appendChild(uOv);
+      var bs = document.getElementById('bvu-son');
+      var pint = function () { bs.textContent = sonidosOn ? '🔊' : '🔇'; };
+      bs.addEventListener('click', function () { sonidosOn = !sonidosOn; try { localStorage.setItem('bvg_sonido', sonidosOn ? 'on' : 'off'); } catch (e) {} pint(); if (sonidosOn) sonReto(); });
+      pint();
+      document.getElementById('bvu-x').addEventListener('click', function () { uCerrar(false); });
+      document.getElementById('bvu-salir').addEventListener('click', function () { try { localStorage.removeItem('bikar_usuario'); sessionStorage.removeItem('bikar_face_ok'); } catch (e) {} uCerrar(false); location.href = 'index.html'; });
+      document.getElementById('bvu-retry').addEventListener('click', function () { location.reload(); });
+      document.getElementById('bvu-full').addEventListener('click', function () {
+        uCerrar(true); // permite entrar y lanza el flujo completo una vez
+        modoRostro = false; inject(); ov.classList.add('on'); pantallaCarga();
+        asegurarMotor(prog).then(function () { pantallaSelfie(); }).catch(function () {});
+      });
+    }
+    uOv.classList.toggle('claro', uTema());
+    uOv.classList.add('on');
+    var spin = document.getElementById('bvu-spin'); if (spin) spin.style.display = 'grid';
+    uSet(0, 'Preparando cámara…', '😊');
+    document.getElementById('bvu-h').textContent = 'Sonríe para entrar';
+    var foto0 = document.getElementById('bvu-foto'); if (foto0) foto0.style.display = 'none';
+    var bF = document.getElementById('bvu-full'); if (bF) bF.classList.remove('on');
+    var bR = document.getElementById('bvu-retry'); if (bR) bR.classList.remove('on');
+    (async function () {
+      try {
+        await asegurarMotor(function (t, p) { uSet(p / 100 * 0.5, 'Cargando IA… ' + p + '%', '😊'); });
+        var refs = await obtenerReferenciasRostro();
+        uStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } }, audio: false });
+        var video = document.getElementById('bvu-video'); video.srcObject = uStream; await video.play().catch(function () {});
+        if (spin) spin.style.display = 'none';
+        uSet(0, refs.length ? 'Mira de frente y <b>sonríe</b> 😊' : 'Primera vez aquí: <b>sonríe</b> y guardo tu rostro para las próximas veces', '😊');
+        var ultimo = 0, ocupado = false;
+        uTimer = setInterval(async function () {
+          if (ocupado || uCerrado || uHold < 0 || !video.videoWidth) return;
+          var now = Date.now(); if (now - ultimo < 170) return; ultimo = now; ocupado = true;
+          try {
+            var det = await window.faceapi.detectSingleFace(video, opts()).withFaceLandmarks();
+            if (!det) { uHold = 0; uSet(0, 'Acércate: no veo tu rostro', '🙂'); return; }
+            if (det.detection.box.width < video.videoWidth * 0.22) { uHold = 0; uSet(0.1, 'Un poco más cerca…', '🙂'); return; }
+            var r = sonrisa(det.landmarks);
+            if (r > 0.40) { uHold++; uSet(0.15 + (uHold / 4) * 0.85, '¡Esa sonrisa! 😄', '😄'); }
+            else { uHold = Math.max(0, uHold - 1); uSet(0.15, 'Mira de frente y <b>sonríe</b> 😊', '😊'); }
+            if (uHold >= 4) { uHold = -999; await uCapturarYEntrar(video, refs); }
+          } catch (e) {} finally { ocupado = false; }
+        }, 120);
+      } catch (e) {
+        if (spin) spin.style.display = 'none';
+        var sinCam = /Permission|NotFound|NotAllowed|getUserMedia/i.test(String(e && e.name || '') + String(e && e.message || ''));
+        document.getElementById('bvu-h').textContent = sinCam ? 'Sin cámara disponible' : 'No se pudo iniciar';
+        uSet(0, sinCam ? 'Este equipo no tiene cámara o no dio permiso. Puedes entrar (tu cuenta ya está verificada) o usar tu celular.' : ((e && e.message) || 'Reintenta con mejor conexión.'), '📷');
+        var bR2 = document.getElementById('bvu-retry'); if (bR2) { bR2.textContent = sinCam ? 'Entrar sin cámara' : 'Reintentar'; bR2.classList.add('on'); bR2.onclick = sinCam ? function () { uCerrar(true); } : function () { location.reload(); }; }
+      }
+    })();
+    return new Promise(function (r) { uResolviendo = r; });
+  }
+
   /* ---------------- API pública ---------------- */
   window.BikarVerificacionGratis = {
     UMBRAL_OK: UMBRAL_OK,
@@ -582,6 +774,7 @@
       ctxUsuario = (ctx && ctx.usuario) || {};
       ctxSupabase = ctx && ctx.supabase;
       modoRostro = !!(ctx && ctx.modo === 'rostro');
+      if (modoRostro) return abrirDesbloqueoSonrisa();
       inject();
       ov.classList.add('on');
       pantallaCarga();
