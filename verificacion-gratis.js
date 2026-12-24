@@ -173,6 +173,7 @@
 
   /* ---------------- UI ---------------- */
   var ov = null, resolviendo = null, stream = null, rafId = null, dniImg = null, dniDescriptor = null;
+  var modoRostro = false;
   var selfieCanvas = null, selfieDescriptor = null, ctxUsuario = null, ctxSupabase = null;
   var retos = null, ultimoTick = 0;
 
@@ -314,7 +315,7 @@
     selfieDescriptor = promedioDescriptores(descs);
     pararCamara();
     sonExito();
-    pantallaDni(true);
+    if (modoRostro) verificarSoloRostro(); else pantallaDni(true);
   }
   function selfieDesdeArchivo(file) {
     var reader = new FileReader();
@@ -328,7 +329,7 @@
           selfieCanvas = recortarRostro(img, det.detection.box, 0.45, 320);
           selfieDescriptor = det.descriptor;
           pararCamara();
-          pantallaDni(false); // sin prueba de vida → revisión
+          if (modoRostro) verificarSoloRostro(); else pantallaDni(false); // sin prueba de vida → revisión
         } catch (e) { alertBIKA('No se pudo analizar la foto.'); }
       };
       img.src = evt.target.result;
@@ -440,7 +441,7 @@
       try { localStorage.setItem(K_LOCAL + (doc || u.id || 'x'), JSON.stringify({ estado: estado, dist: dist, ts: Date.now() })); } catch (e2) {}
       return { ok: false, motivo: (e && e.message) || 'sin columnas' };
     }
-    if (estado !== 'rechazado') { try { localStorage.setItem(K_LOCAL + (doc || u.id || 'x'), JSON.stringify({ estado: estado, dist: dist, ts: Date.now() })); } catch (e3) {} }
+    if (estado !== 'rechazado') { try { localStorage.setItem(K_LOCAL + (doc || u.id || 'x'), JSON.stringify({ estado: estado, dist: dist, ts: Date.now() })); } catch (e3) {} guardarReferenciaLocal(); }
     return { ok: true };
   }
   function gaugeSVG(pct, color) {
@@ -485,12 +486,102 @@
     document.getElementById('bvg-salir').addEventListener('click', function () { cerrar(estado !== 'rechazado'); });
   }
 
+  /* ---------------- MODO SOLO-ROSTRO (desbloqueo al reabrir la app) ---------------- */
+  function claveRostroRef() {
+    var u = ctxUsuario || {};
+    return 'bikar_rostro_ref_' + (String(u.numero_documento || '').trim() || u.id || 'x');
+  }
+  function guardarReferenciaLocal() {
+    try {
+      if (!selfieDescriptor) return;
+      localStorage.setItem(claveRostroRef(), JSON.stringify({ v: Array.prototype.slice.call(selfieDescriptor), ts: Date.now() }));
+    } catch (e) {}
+  }
+  function referenciaLocal() {
+    try {
+      var r = JSON.parse(localStorage.getItem(claveRostroRef()) || 'null');
+      if (r && r.v && r.v.length === 128) return new Float32Array(r.v);
+    } catch (e) {}
+    return null;
+  }
+  async function descriptorDeUrl(url) {
+    if (!url) return null;
+    var img = await new Promise(function (res) {
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () { res(im); }; im.onerror = function () { res(null); };
+      im.src = url;
+    });
+    if (!img) return null;
+    try {
+      var det = await window.faceapi.detectSingleFace(img, opts()).withFaceLandmarks().withFaceDescriptor();
+      return det ? det.descriptor : null;
+    } catch (e) { return null; }
+  }
+  async function obtenerReferenciasRostro() {
+    var refs = [];
+    var u = ctxUsuario || {};
+    var local = referenciaLocal(); if (local) refs.push(local);
+    var url = u.kyc_gratis_selfie;
+    if (!url && ctxSupabase) {
+      try {
+        var q = ctxSupabase.from('usuarios').select('kyc_gratis_selfie');
+        var doc = String(u.numero_documento || '').trim();
+        q = doc ? q.eq('numero_documento', doc) : q.eq('id', u.id);
+        var r = await q.limit(5);
+        var filas = (r && r.data) || [];
+        for (var i = 0; i < filas.length; i++) { if (filas[i].kyc_gratis_selfie) { url = filas[i].kyc_gratis_selfie; break; } }
+      } catch (e) {}
+    }
+    var rem = await descriptorDeUrl(url); if (rem) refs.push(rem);
+    return refs;
+  }
+  async function verificarSoloRostro() {
+    paso(3);
+    cuerpo('<div class="bvg-load"><div class="bvg-spin"></div><b>Comparando con tu rostro registrado…</b><p class="bvg-p" style="margin:0">Desbloqueo de BIKAR · solo rostro, sin documento</p></div>');
+    var refs = await obtenerReferenciasRostro();
+    if (!refs.length) { pantallaSinReferencia(); return; }   // JAMÁS pide el DNI al reabrir
+    var dist = Infinity;
+    for (var i = 0; i < refs.length; i++) {
+      var d = window.faceapi.euclideanDistance(selfieDescriptor, refs[i]);
+      if (d < dist) dist = d;
+    }
+    if (dist <= UMBRAL_REVISION) guardarReferenciaLocal();
+    var ok = dist <= UMBRAL_REVISION;
+    var pct = Math.max(0, Math.min(100, Math.round((1 - dist / 0.8) * 100)));
+    var selfie = selfieCanvas ? selfieCanvas.toDataURL('image/jpeg', 0.8) : '';
+    cuerpo('<div class="bvg-resultado bvg-pop">' + gaugeSVG(pct, ok ? '#10b981' : '#ef4444') +
+      '<div class="tit ' + (ok ? 'ok' : 'err') + '">' + (ok ? '¡Hola de nuevo! ✓' : 'No coincide tu rostro') + '</div>' +
+      '<p class="bvg-p" style="text-align:center">' + (ok ? 'Identidad confirmada. Entrando a BIKAR…' : 'Reintenta con buena luz y mirando de frente.') + '</p>' +
+      (selfie ? '<div class="bvg-pares"><div class="bvg-par"><img src="' + selfie + '"><small>Ahora</small></div></div>' : '') +
+      (ok ? '<button type="button" class="bvg-btn ok" id="bvg-entrar">Continuar</button>'
+          : '<button type="button" class="bvg-btn" id="bvg-reintentar">Reintentar</button>') +
+      '<button type="button" class="bvg-btn sec" id="bvg-salir">Cerrar</button></div>');
+    if (ok) sonExito(); else sonError();
+    var ent = document.getElementById('bvg-entrar');
+    if (ent) ent.addEventListener('click', function () { cerrar(true); });
+    var rei = document.getElementById('bvg-reintentar');
+    if (rei) rei.addEventListener('click', function () { pantallaSelfie(); });
+    document.getElementById('bvg-salir').addEventListener('click', function () { cerrar(ok); });
+    if (ok) setTimeout(function () { if (resolviendo) cerrar(true); }, 1400);
+  }
+
+  function pantallaSinReferencia() {
+    cuerpo('<div class="bvg-resultado bvg-pop">' +
+      '<div class="tit warn">Falta tu rostro de referencia</div>' +
+      '<p class="bvg-p" style="text-align:center">No encuentro tu verificación inicial en este dispositivo ni en tu cuenta. Para el desbloqueo diario <b>solo se usa tu rostro</b>; la verificación completa con documento se hace <b>una sola vez</b>.</p>' +
+      '<button type="button" class="bvg-btn" id="bvg-full">Hacer la verificación completa (una sola vez)</button>' +
+      '<button type="button" class="bvg-btn sec" id="bvg-salir">Ahora no</button></div>');
+    document.getElementById('bvg-full').addEventListener('click', function () { modoRostro = false; pantallaSelfie(); });
+    document.getElementById('bvg-salir').addEventListener('click', function () { cerrar(false); });
+  }
+
   /* ---------------- API pública ---------------- */
   window.BikarVerificacionGratis = {
     UMBRAL_OK: UMBRAL_OK,
     abrir: function (ctx) {
       ctxUsuario = (ctx && ctx.usuario) || {};
       ctxSupabase = ctx && ctx.supabase;
+      modoRostro = !!(ctx && ctx.modo === 'rostro');
       inject();
       ov.classList.add('on');
       pantallaCarga();
