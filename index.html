@@ -708,7 +708,7 @@
   <!-- DOCUMENTACIÓN PARA EL VEHÍCULO (Conductor) -->
   <div id="modal-documentacion" class="ui-panel oculto" role="dialog" aria-modal="true" aria-labelledby="documentacion-titulo">
     <h3 id="documentacion-titulo" class="panel-title">Documentación del vehículo</h3>
-    <p class="panel-subtitle">Adjunta fotos o PDF · <span id="doc-contador">0/5 documentos</span></p>
+    <p class="panel-subtitle">Adjunta fotos o PDF · <span id="doc-contador">0/6 documentos</span></p>
     <form id="form-documentacion" novalidate>
       <p class="doc-seccion">Datos del vehículo</p>
       <div class="input-group">
@@ -842,14 +842,34 @@
           <button type="button" class="doc-quitar" aria-label="Quitar archivo">✕</button>
         </div>
       </div>
+      <div class="doc-item" data-doc="soat">
+        <span class="doc-label">SOAT (seguro contra accidentes)</span>
+        <label class="doc-drop">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4785A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span class="doc-drop-text">Subir foto o PDF</span>
+          <input type="file" id="doc-soat" accept="image/*,application/pdf,.pdf">
+        </label>
+        <span class="doc-label" style="margin-top:8px">Fecha de emisión del SOAT</span>
+        <div class="input-group"><input type="date" id="doc-soat-fecha" required></div>
+        <p class="doc-nota" style="margin:-4px 4px 8px">Vigencia 1 año · BIKAR te recordará renovar 8 días antes del aniversario.</p>
+        <div class="doc-preview oculto">
+          <img class="doc-preview-img oculto" alt="Vista previa">
+          <span class="doc-preview-pdf oculto">PDF</span>
+          <span class="doc-preview-nombre"></span>
+          <button type="button" class="doc-quitar" aria-label="Quitar archivo">✕</button>
+        </div>
+      </div>
       <!-- Solo aparece si el vehículo tiene más de 3 años -->
-      <div id="doc-item-revision" class="doc-item oculto" data-doc="revision_tecnica">
+      <div id="doc-item-revision class="doc-item oculto" data-doc="revision_tecnica">
         <span class="doc-label">Revisión técnica (vehículo con más de 3 años)</span>
         <label class="doc-drop">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4785A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
           <span class="doc-drop-text">Subir foto o PDF</span>
           <input type="file" id="doc-revision" accept="image/*,application/pdf,.pdf">
         </label>
+        <span class="doc-label" style="margin-top:8px">Fecha de emisión de la revisión técnica</span>
+        <div class="input-group"><input type="date" id="doc-revision-fecha"></div>
+        <p class="doc-nota" style="margin:-4px 4px 8px">Solo aplica si el vehículo tiene más de 3 años · recordatorio 8 días antes del año.</p>
         <div class="doc-preview oculto">
           <img class="doc-preview-img oculto" alt="Vista previa">
           <span class="doc-preview-pdf oculto">PDF</span>
@@ -1239,7 +1259,8 @@
       ['antecedente_policial', 'Antecedentes policiales'],
       ['brevete', 'Brevete de conductor'],
       ['foto_vehiculo', 'Foto del vehículo'],
-      ['tarjeta_propiedad', 'Tarjeta de propiedad']
+      ['tarjeta_propiedad', 'Tarjeta de propiedad'],
+      ['soat', 'SOAT (seguro contra accidentes)']
     ];
     const modalDocumentacion = $('modal-documentacion');
     const formDocumentacion = $('form-documentacion');
@@ -1498,6 +1519,15 @@
           return;
         }
       }
+      const fechaSoat = $('doc-soat-fecha').value;
+      if (!fechaSoat) { mostrarAlerta('Indica la fecha de emisión del SOAT.', 'error'); $('doc-soat-fecha').focus(); return; }
+      let fechaRevision = null;
+      if (requiereRevisionTecnica()) {
+        fechaRevision = $('doc-revision-fecha').value;
+        if (!fechaRevision) { mostrarAlerta('Indica la fecha de emisión de la revisión técnica.', 'error'); $('doc-revision-fecha').focus(); return; }
+      }
+      documentacionVehiculo.soat_fecha_emision = fechaSoat;
+      documentacionVehiculo.revision_fecha_emision = fechaRevision;
       documentacionVehiculo.tipo_servicio = $('doc-tipo-servicio').value;
       documentacionVehiculo.marca = $('doc-marca').value.trim();
       documentacionVehiculo.modelo = $('reg-vehiculo').value.trim();
@@ -1545,21 +1575,26 @@
         brevete: urlsDocumentos.brevete || null,
         foto_vehiculo: urlsDocumentos.foto_vehiculo || null,
         tarjeta_propiedad: urlsDocumentos.tarjeta_propiedad || null,
-        revision_tecnica: urlsDocumentos.revision_tecnica || null
+        revision_tecnica: urlsDocumentos.revision_tecnica || null,
+        soat: urlsDocumentos.soat || null,
+        soat_fecha_emision: documentacionVehiculo.soat_fecha_emision || null,
+        revision_fecha_emision: documentacionVehiculo.revision_fecha_emision || null,
+        antecedente_fecha: new Date().toISOString()
       };
       try {
         const resumen = { ...registro };
-        ['dni_ce', 'antecedente_policial', 'brevete', 'foto_vehiculo', 'tarjeta_propiedad', 'revision_tecnica']
+        ['dni_ce', 'antecedente_policial', 'brevete', 'foto_vehiculo', 'tarjeta_propiedad', 'revision_tecnica', 'soat']
           .forEach((clave) => { resumen[clave] = archivos[clave] ? archivos[clave].nombre : null; });
         localStorage.setItem(LLAVE_DOCUMENTACION, JSON.stringify(resumen));
       } catch (errStorage) { console.warn("No se pudo guardar el resumen de la documentación:", errStorage); }
       try {
         let { error } = await supabaseClient.from('documentos_conductor').insert([registro]);
         /* Si la columna acepta_envios aún no existe en Supabase, se guarda la documentación sin ella */
-        if (error && /acepta_envios|beneficios/i.test(String(error.message || ''))) {
+        if (error && /acepta_envios|beneficios|soat|fecha_emision|antecedente_fecha/i.test(String(error.message || ''))) {
           const respaldo = Object.assign({}, registro);
           if (/acepta_envios/i.test(String(error.message || ''))) delete respaldo.acepta_envios;
           if (/beneficios/i.test(String(error.message || ''))) delete respaldo.beneficios;
+          ['soat','soat_fecha_emision','revision_fecha_emision','antecedente_fecha'].forEach((k) => { if (new RegExp(k.replace(/_/g,'_'),'i').test(String(error.message||'')) || /column|schema/i.test(String(error.message||''))) delete respaldo[k]; });
           ({ error } = await supabaseClient.from('documentos_conductor').insert([respaldo]));
         }
         if (error) console.warn("No se pudo guardar la documentación en Supabase (tabla 'documentos_conductor'):", error.message);
@@ -2281,7 +2316,7 @@ if (errVehiculo) {
     async function asegurarBiometria(usuario) {
       try {
         const ya = await verificadoGratisPersona(usuario);
-        if (ya === 'aprobado') { mostrarAlerta('Identidad verificada ✓', 'exito'); return true; }
+        if (ya === 'aprobado') { try { localStorage.removeItem('bikar_bloqueo_rostro'); } catch (e2) {} mostrarAlerta('Identidad verificada ✓', 'exito'); return true; }
         if (ya === 'revision') { mostrarAlerta('Tu verificación está en revisión. Puedes entrar.', 'info'); return true; }
         /* Respaldo: si ya pagaste Didit alguna vez y quedó aprobado, también vale */
         try {
@@ -2291,7 +2326,9 @@ if (errVehiculo) {
           }
         } catch (e) {}
         await cargarVerificacionGratis();
-        return await window.BikarVerificacionGratis.abrir({ usuario: usuario, supabase: supabaseClient });
+        const okGratis = await window.BikarVerificacionGratis.abrir({ usuario: usuario, supabase: supabaseClient });
+        if (okGratis) { try { localStorage.removeItem('bikar_bloqueo_rostro'); } catch (e2) {} }
+        return okGratis;
       } catch (e) {
         const m = (e && e.message) || 'motor gratuito no disponible';
         console.warn('Verificación gratuita omitida:', m);
@@ -2420,7 +2457,7 @@ if (errVehiculo) {
       /* En modo diagnóstico no saltamos a la app: el panel debe poder verse */
       try {
         const q = new URLSearchParams(location.search);
-        if (q.has('bio_check') || q.has('kyc') || q.has('verificationSessionId') || localStorage.getItem('bikar_kyc_sesion')) return;
+        if (q.has('bio_check') || q.has('kyc') || q.has('verificationSessionId') || localStorage.getItem('bikar_kyc_sesion') || localStorage.getItem('bikar_bloqueo_rostro')) return;
       } catch (e) {}
       const sesionGuardada = localStorage.getItem(LLAVE_SESION);
       if (!sesionGuardada) return;
