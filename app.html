@@ -4092,7 +4092,7 @@
         }
       } catch (e) {}
       try { await desactivarPush(); } catch (e) {}
-      try { localStorage.removeItem(K_SESION); } catch (e) {}
+      try { localStorage.removeItem(K_SESION); sessionStorage.removeItem('bikar_face_ok'); } catch (e) {}
       usuarioActual = null;
       documentacionVehiculo = null;
       claveServicioConductor = null;
