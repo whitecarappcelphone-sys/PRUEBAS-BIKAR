@@ -2316,8 +2316,17 @@ if (errVehiculo) {
     async function asegurarBiometria(usuario) {
       try {
         const ya = await verificadoGratisPersona(usuario);
-        if (ya === 'aprobado') { try { localStorage.removeItem('bikar_bloqueo_rostro'); } catch (e2) {} mostrarAlerta('Identidad verificada ✓', 'exito'); return true; }
-        if (ya === 'revision') { mostrarAlerta('Tu verificación está en revisión. Puedes entrar.', 'info'); return true; }
+        if (ya === 'aprobado' || ya === 'revision') {
+          try {
+            await cargarVerificacionGratis();
+            const okR = await window.BikarVerificacionGratis.abrir({ usuario: usuario, supabase: supabaseClient, modo: 'rostro' });
+            if (okR) { try { sessionStorage.setItem('bikar_face_ok', '1'); localStorage.removeItem('bikar_bloqueo_rostro'); } catch (e2) {} return true; }
+            return false;
+          } catch (e2) {
+            try { localStorage.removeItem('bikar_bloqueo_rostro'); } catch (e3) {}
+            mostrarAlerta('Identidad verificada ✓', 'exito'); return true;
+          }
+        }
         /* Respaldo: si ya pagaste Didit alguna vez y quedó aprobado, también vale */
         try {
           if (await asegurarSesionAuth(usuario)) {
