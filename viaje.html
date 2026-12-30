@@ -1672,7 +1672,7 @@
           '<span class="pago-chip">' + SVG_TARJETA + 'Billetera BIKAR</span>' + chipEp + '</div>';
         let notaBikar;
         if (ep === 'pagado') notaBikar = esCond
-          ? 'Viaje finalizado: BIKAR te liquida <b>' + tarifa + '</b>. No cobres en efectivo.'
+          ? 'Viaje finalizado: se acreditaron <b>' + tarifa + '</b> a tu <b>Billetera BIKAR</b> ✓ No cobres en efectivo.'
           : 'Viaje finalizado y pagado con tu Billetera BIKAR. ¡Gracias por viajar!';
         else if (ep === 'reembolsado') notaBikar = esCond
           ? 'El viaje se canceló: la tarifa se devolvió al pasajero. No recibes este monto.'
@@ -2170,6 +2170,10 @@
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition((p) => { ultimaPos = p; }, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
     }
+    function urlSeguimiento() {
+      const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+      return base + 'seguimiento.html?v=' + encodeURIComponent(viajeId);
+    }
     function urlUbicacion(pos) {
       if (pos && pos.coords) return 'https://www.google.com/maps?q=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
       const v = viajeActual || {};
@@ -2187,8 +2191,8 @@
       if (c.calificacion) l.push('⭐ *Calificación:* ' + c.calificacion + (c.totalCalif ? ' (' + c.totalCalif + ' reseñas)' : ''));
       l.push('💰 *Tarifa:* ' + formatoMoneda(tarifaDelViaje(v)));
       if (v.distancia_km) l.push('📏 *Distancia:* ' + v.distancia_km + ' km');
-      if (pos) l.push('', '🛰️ *Mi ubicación actual:* ' + urlUbicacion(pos));
-      l.push('🗺️ *Ruta al destino:* ' + linkMaps.href);
+      l.push('', '📍 *Sigue mi viaje EN VIVO (ubicación del vehículo):* ' + urlSeguimiento());
+      l.push('🗺️ *Mapa del seguimiento:* ' + urlSeguimiento() + '#mapa');
       l.push('', '🕒 ' + new Date().toLocaleString('es-PE'));
       return l.join('\n');
     }
@@ -2567,6 +2571,7 @@
     let modoSeguir = false, mapaAmpliado = false, vistaAjustada = false, necesitaResize = true, scrollAntes = 0;
     let timerUbicPasajero = null, ultimaUbicRealtime = 0, ultimaEscrituraUbic = 0;
     let faseRecogida = false, rutaDurSeg = null, marcadorPasajero = null, watchPasajero = null, ultimaEscPas = 0;
+    let desvioCount = 0, rerouteOrigen = null, recalculando = false, followInit = false;
     const DUR_MOVER = 2200, DUR_REVELAR = 1600;
     const reducirMov = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     function cargarMapaViaje(cb) {
@@ -2614,7 +2619,7 @@
         if (!desde || !orig) return null;
         return { origen: desde, destino: orig, paradas: [] };
       }
-      const o = coordenada(v.origen_lat, v.origen_lon != null ? v.origen_lon : v.origen_lng);
+      const o = rerouteOrigen || coordenada(v.origen_lat, v.origen_lon != null ? v.origen_lon : v.origen_lng);
       const d = coordenada(v.destino_lat, v.destino_lon != null ? v.destino_lon : v.destino_lng);
       const origen = o || (v.origen_nombre ? String(v.origen_nombre) : null);
       const destino = d || (v.destino_nombre ? String(v.destino_nombre) : null);
@@ -2884,6 +2889,19 @@
       const destino = (m && m.dist <= 45) ? { lat: m.lat, lng: m.lng } : ultimaPosReal;
       moverVehiculo(destino);
       aplicarProgreso(m);
+      if (!faseRecogida && m && !recalculando) {
+        if (m.dist > 70) desvioCount++; else desvioCount = 0;
+        if (desvioCount >= 2) {
+          recalculando = true; desvioCount = 0;
+          rerouteOrigen = { lat: punto.lat, lng: punto.lng };
+          rutaPromesa = null; rutaKey = '';
+          const el = $('mapa-viaje-meta'); if (el) { el.textContent = 'Recalculando ruta…'; el.style.display = 'inline-flex'; }
+          asegurarRuta().then((r) => {
+            recalculando = false;
+            if (r && r.length > 1) { dibujarRutaCompleta(r); refrescarProgreso(); }
+          }).catch(() => { recalculando = false; });
+        }
+      }
     }
     /* ---------- Animación (vehículo, trazado inicial, brillo que fluye, pulso) ---------- */
     function iniciarAnimacionMapa() {
@@ -3029,6 +3047,8 @@
       const info = cont.querySelector('.mapa-viaje-info');
       if (info) info.innerHTML = faseRecogida ? '<span class="punto-live"></span> Tu conductor va en camino' : '<span class="punto-live"></span> En vivo';
       iniciarSeguimientoPasajero();
+      if (estado === 'en_progreso' && !followInit) { followInit = true; setTimeout(() => { try { establecerModoSeguir(true, true); if (mapaViaje) mapaViaje.setZoom(17); } catch (e) {} }, 600); }
+      if (estado !== 'en_progreso') followInit = false;
       if (esPas && estado === 'en_progreso') iniciarUbicacionPasajero(); else detenerUbicacionPasajero();
       if (viajeActual && viajeActual.pasajero_lat != null) actualizarMarcadorPasajero(coordenada(viajeActual.pasajero_lat, viajeActual.pasajero_lon));
       cargarMapaViaje(() => {
@@ -3192,17 +3212,6 @@
        ============================================================ */
     function inicializar() {
       usuarioSesion = lsJSON(K_SESION);
-      (async () => {
-        try {
-          if (sessionStorage.getItem('bikar_face_ok') === '1') return;
-          const u = usuarioSesion || {};
-          if (!u.kyc_gratis_selfie && String(u.kyc_gratis_estado || '') !== 'aprobado') return;
-          await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'verificacion-gratis.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
-          const ok = await window.BikarVerificacionGratis.abrir({ usuario: u, supabase: db, modo: 'rostro' });
-          if (ok) { sessionStorage.setItem('bikar_face_ok', '1'); try { localStorage.removeItem('bikar_bloqueo_rostro'); } catch (e) {} }
-          else { try { localStorage.setItem('bikar_bloqueo_rostro', '1'); sessionStorage.removeItem('bikar_face_ok'); } catch (e) {} location.href = 'index.html'; }
-        } catch (e) {}
-      })();
       if (!urlParams.get('rol') && usuarioSesion && usuarioSesion.tipo_usuario === 'conductor') rolUsuario = 'conductor';
       registrarServiceWorker();   /* habilita los avisos push y las notificaciones del sistema en esta página */
       personaFoto.src = avatarDe('B');
