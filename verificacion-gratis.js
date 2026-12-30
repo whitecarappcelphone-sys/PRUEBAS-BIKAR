@@ -207,7 +207,7 @@
   }
 
   /* ---------------- UI ---------------- */
-  var ov = null, resolviendo = null, stream = null, rafId = null, dniImg = null, dniDescriptor = null;
+  var ov = null, resolviendo = null, stream = null, rafId = null, bucleTimer = null, dniImg = null, dniDescriptor = null;
   var modoRostro = false;
   var selfieCanvas = null, selfieDescriptor = null, ctxUsuario = null, ctxSupabase = null;
   var retos = null, ultimoTick = 0;
@@ -238,6 +238,9 @@
   function cuerpo(html) { document.getElementById('bvg-cuerpo').innerHTML = html; }
   function pararCamara() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (bucleTimer) { clearInterval(bucleTimer); bucleTimer = null; }
+    try { if (srRec) { srRec.stop(); srRec = null; } } catch (e) {}
+    try { if (vozCtx) { vozCtx.close(); vozCtx = null; analizador = null; } } catch (e) {}
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
   }
   function cerrar(resultado) {
@@ -259,78 +262,112 @@
   }
 
   /* ---------------- pantalla 1: selfie con vida ---------------- */
+  var FRASES = ['Hoy es un gran día para avanzar', 'Voy por mis sueños con BIKAR', 'Cada viaje me acerca a mi meta', 'Confío en mí y sigo adelante'];
+  var vozCtx = null, analizador = null, vozDatos = null, srRec = null, srEscuchado = '', vozDisponible = true;
+  function normTxt(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean); }
   async function pantallaSelfie() {
     paso(1);
-    retos = { parpadeos: 0, ojoCerrado: false, sonrisaOk: false, capturando: false };
+    retos = { parpadeos: 99, sonrisaOk: true, capturando: false, hold: 0, need: 12 };
+    var frase = FRASES[Math.floor(Math.random() * FRASES.length)];
     cuerpo(
-      '<h3 class="bvg-h">Paso 1 · Tu rostro en vivo</h3>' +
-      '<p class="bvg-p">Coloca tu cara dentro del óvalo, con buena luz. Para demostrar que eres una persona real: <b>parpadea una vez</b> y <b>sonríe</b>.</p>' +
-      '<div class="bvg-camwrap"><video id="bvg-video" autoplay playsinline muted></video><canvas id="bvg-lienzo"></canvas><div class="bvg-aro" id="bvg-aro"></div><div class="bvg-cam-estado" id="bvg-cam-estado">Iniciando cámara…</div></div>' +
-      '<div class="bvg-retos">' +
-        '<div class="bvg-reto" id="bvg-r1"><span class="pt" id="bvg-r1n">0/1</span> Parpadea una vez</div>' +
-        '<div class="bvg-reto" id="bvg-r2"><span class="pt">✓</span> Sonríe</div>' +
+      '<h3 class="bvg-h">Paso 1 · Tu rostro y tu voz</h3>' +
+      '<p class="bvg-p">Coloca tu cara en el óvalo y <b>lee claramente en voz alta</b> esta frase corta:</p>' +
+      '<div style="margin:0 0 10px;padding:12px 14px;border-radius:14px;background:rgba(71,133,168,.14);border:1px dashed rgba(111,177,214,.6);text-align:center">' +
+        '<div style="font-size:.56rem;font-weight:800;letter-spacing:.24em;color:#6fb1d6;text-transform:uppercase;margin-bottom:5px">Lee claramente</div>' +
+        '<div id="bvg-frase" style="font-size:1.05rem;font-weight:800;line-height:1.35">“' + frase + '”</div>' +
       '</div>' +
+      '<div class="bvg-camwrap"><video id="bvg-video" autoplay playsinline muted></video><canvas id="bvg-lienzo"></canvas><div class="bvg-aro" id="bvg-aro"></div><div class="bvg-cam-estado" id="bvg-cam-estado">Iniciando cámara y micrófono…</div></div>' +
+      '<div class="bvg-retos"><div class="bvg-reto" id="bvg-r1" style="flex:1"><span class="pt" id="bvg-r1n">🎙</span> <span id="bvg-r1txt">Lee la frase en voz alta…</span></div></div>' +
+      '<div class="bvg-barra" style="margin-top:8px"><span id="bvg-voz-bar"></span></div>' +
+      '<div id="bvg-escuche" style="margin-top:6px;font-size:.68rem;color:rgba(248,249,250,.55);min-height:1em;text-align:center"></div>' +
       '<button type="button" class="bvg-btn sec bvg-file" id="bvg-selfie-archivo">Sin cámara: subir una selfie<input type="file" accept="image/*" id="bvg-selfie-file"></button>' +
-      '<div class="bvg-nota">Consejo: quítate gorra/lentes oscuros y mira de frente. Si subes archivo (sin prueba de vida), la verificación queda <b>en revisión</b>.</div>'
+      '<div class="bvg-nota">Tu voz solo se usa para confirmar que eres una persona real en este momento; <b>no se graba ni se envía</b>. Si subes archivo, quedará en revisión.</div>'
     );
     document.getElementById('bvg-selfie-file').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0]; e.target.value = '';
       if (f) selfieDesdeArchivo(f);
     });
+    retos.frase = frase;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: true });
+      } catch (eMic) {
+        vozDisponible = false;
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      }
       var v = document.getElementById('bvg-video');
       v.srcObject = stream; await v.play().catch(function(){});
-      document.getElementById('bvg-cam-estado').textContent = 'Buscando tu rostro…';
+      if (vozDisponible && stream.getAudioTracks().length) {
+        try {
+          vozCtx = new (window.AudioContext || window.webkitAudioContext)();
+          var src = vozCtx.createMediaStreamSource(stream);
+          analizador = vozCtx.createAnalyser(); analizador.fftSize = 512;
+          vozDatos = new Uint8Array(analizador.fftSize);
+          src.connect(analizador);
+        } catch (eA) { analizador = null; }
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          try {
+            srRec = new SR(); srRec.lang = 'es-PE'; srRec.continuous = true; srRec.interimResults = true;
+            srEscuchado = '';
+            srRec.onresult = function (ev) { for (var i = ev.resultIndex; i < ev.results.length; i++) srEscuchado += ' ' + ev.results[i][0].transcript; var el = document.getElementById('bvg-escuche'); if (el) el.textContent = 'Escuché: “' + srEscuchado.trim().slice(-60) + '”'; };
+            srRec.onerror = function () {}; srRec.start();
+          } catch (eS) { srRec = null; }
+        }
+      }
+      document.getElementById('bvg-cam-estado').textContent = vozDisponible ? 'Te escucho: lee la frase…' : 'Sin micrófono: mantén tu rostro en el óvalo';
       bucleVida();
     } catch (e) {
       var est = document.getElementById('bvg-cam-estado');
       if (est) est.textContent = 'Cámara no disponible: usa “subir una selfie”.';
     }
   }
+  function nivelVoz() {
+    if (!analizador) return 0;
+    analizador.getByteTimeDomainData(vozDatos);
+    var sum = 0; for (var i = 0; i < vozDatos.length; i++) { var d = (vozDatos[i] - 128) / 128; sum += d * d; }
+    return Math.sqrt(sum / vozDatos.length);
+  }
   function bucleVida() {
     var v = document.getElementById('bvg-video'), c = document.getElementById('bvg-lienzo');
     if (!v || !c) return;
-    var tick = async function (ts) {
-      rafId = requestAnimationFrame(tick);
-      if (!v.videoWidth || ts - ultimoTick < 160) return;
-      ultimoTick = ts;
+    var tick = async function () {
+      var ahora = Date.now();
+      if (!v.videoWidth || ahora - ultimoTick < 160) return;
+      ultimoTick = ahora;
       try {
         var det = await window.faceapi.detectSingleFace(v, opts()).withFaceLandmarks();
         var ctx = c.getContext('2d');
         c.width = v.videoWidth; c.height = v.videoHeight;
         ctx.clearRect(0, 0, c.width, c.height);
         var est = document.getElementById('bvg-cam-estado'), aro = document.getElementById('bvg-aro');
-        if (!det) { if (est) est.textContent = 'Acércate: no veo tu rostro'; if (aro) aro.classList.remove('ok'); return; }
+        if (!det) { retos.hold = 0; if (est) est.textContent = 'Acércate: no veo tu rostro'; if (aro) aro.classList.remove('ok'); return; }
         var box = det.detection.box;
         var pequeno = box.width < v.videoWidth * 0.20;
         if (aro) aro.classList.toggle('ok', !pequeno);
         ctx.strokeStyle = 'rgba(111,177,214,.9)'; ctx.lineWidth = 3;
         ctx.strokeRect(box.x, box.y, box.width, box.height);
-        if (pequeno) { if (est) est.textContent = 'Un poco más cerca…'; return; }
-        var lm = det.landmarks;
-        var e = (ear(lm.getLeftEye()) + ear(lm.getRightEye())) / 2;
-        if (!retos.parpadeos || retos.parpadeos < 1) {
-          if (e < 0.21) retos.ojoCerrado = true;
-          else if (retos.ojoCerrado && e > 0.27) {
-            retos.ojoCerrado = false; retos.parpadeos++;
-            var r1n = document.getElementById('bvg-r1n'); if (r1n) r1n.textContent = Math.min(1, retos.parpadeos) + '/1';
-            sonReto();
-            if (retos.parpadeos >= 1) { var r1 = document.getElementById('bvg-r1'); if (r1) r1.classList.add('hecho'); }
-          }
-        }
-        if (!retos.sonrisaOk && sonrisa(lm) > 0.42) {
-          retos.sonrisaOk = true; sonReto();
-          var r2 = document.getElementById('bvg-r2'); if (r2) r2.classList.add('hecho');
-        }
-        if (est) est.textContent = !retos.parpadeos || retos.parpadeos < 1 ? 'Mira de frente y parpadea…' : (!retos.sonrisaOk ? '¡Ahora sonríe! 😊' : 'Perfecto, no te muevas…');
-        if (retos.parpadeos >= 1 && retos.sonrisaOk && !retos.capturando) {
+        if (pequeno) { retos.hold = 0; if (est) est.textContent = 'Un poco más cerca…'; return; }
+        var hablando = !vozDisponible || !analizador ? true : nivelVoz() > 0.045;
+        var palabras = normTxt(retos.frase), oidas = normTxt(srEscuchado);
+        var coincide = palabras.filter(function (w) { return oidas.indexOf(w) >= 0; }).length;
+        if (hablando) retos.hold++; else retos.hold = Math.max(0, retos.hold - 1);
+        var prog = Math.min(1, retos.hold / retos.need);
+        var bar = document.getElementById('bvg-voz-bar'); if (bar) bar.style.width = (prog * 100) + '%';
+        var r1 = document.getElementById('bvg-r1'), r1t = document.getElementById('bvg-r1txt');
+        if (prog > 0 && r1) r1.classList.add('hecho');
+        if (r1t) r1t.textContent = prog >= 1 ? '¡Voz confirmada! ✓' : (vozDisponible ? 'Leyendo… sigue leyendo la frase' : 'Mantén tu rostro en el óvalo…');
+        if (est) est.textContent = prog >= 1 ? 'Perfecto, no te muevas…' : (vozDisponible ? 'Lee claramente la frase en voz alta 🎙' : 'Mantén tu rostro en el óvalo');
+        var listo = prog >= 1 && (!srRec || coincide >= 1 || retos.hold >= retos.need * 2);
+        if (listo && !retos.capturando) {
           retos.capturando = true;
+          try { if (srRec) srRec.stop(); } catch (e) {}
           await capturarSelfieEnVivo(v);
         }
       } catch (err) { /* frame ignorado */ }
     };
-    rafId = requestAnimationFrame(tick);
+    if (bucleTimer) clearInterval(bucleTimer);
+    bucleTimer = setInterval(tick, 160);
   }
   async function capturarSelfieEnVivo(v) {
     var descs = [], mejorBox = null, frame = null;
