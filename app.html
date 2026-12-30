@@ -1268,8 +1268,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             Cambiar foto
           </button>
-          <input type="file" id="foto-camara" accept="image/*" capture="user" style="display:none">
-          <input type="file" id="foto-galeria" accept="image/*" style="display:none">
+          <input type="file" id="foto-camara" accept="image/*" capture="user" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
+          <input type="file" id="foto-galeria" accept="image/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
         </div>
       </div>
     </div>
@@ -1741,6 +1741,39 @@
       </div>
     </div>
   </div>
+  <!-- CAMBIAR FOTO DE PERFIL (popup propio, sin alertas del navegador) -->
+  <div id="modal-foto-perfil" class="modal-bikar oculto" role="dialog" aria-modal="true" aria-labelledby="fp-titulo">
+    <div class="modal-bikar-dialog modal-pequena" style="text-align:center">
+      <button type="button" class="modal-bikar-cerrar" id="fp-cerrar" aria-label="Cerrar">×</button>
+      <span class="modal-kicker">BIKAR · Tu perfil</span>
+      <h2 class="modal-titulo" id="fp-titulo">Cambiar foto de perfil</h2>
+      <div class="modal-bikar-scroll">
+        <div style="position:relative;width:132px;height:132px;margin:12px auto 6px">
+          <img id="fp-preview" alt="Tu foto de perfil" style="width:132px;height:132px;border-radius:50%;object-fit:cover;border:3px solid var(--primary-color);background:var(--field-bg);box-shadow:0 12px 30px rgba(71,133,168,.35)">
+          <div id="fp-spin" class="oculto" style="position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:rgba(8,14,20,.6)">
+            <span style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;display:block;animation:fpSpin 1s linear infinite"></span>
+          </div>
+        </div>
+        <p class="modal-instrucciones" id="fp-estado">Elige cómo quieres actualizar tu foto. Se verá al instante en tu perfil y en tus viajes.</p>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:6px">
+          <button type="button" class="btn-main" id="fp-camara" style="padding:14px 18px">
+            <span style="display:inline-flex;align-items:center;gap:9px;justify-content:center;width:100%">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Tomar foto
+            </span>
+          </button>
+          <button type="button" class="btn-main" id="fp-galeria" style="padding:14px 18px;background:linear-gradient(90deg,#3A6E8C,#4785A8)">
+            <span style="display:inline-flex;align-items:center;gap:9px;justify-content:center;width:100%">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5L5 21"/></svg>
+              Elegir de la galería
+            </span>
+          </button>
+          <button type="button" class="btn-mini" id="fp-cancelar" style="justify-content:center">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>@keyframes fpSpin{to{transform:rotate(360deg)}}</style>
   <div id="toast"><span class="toast-icon">✓</span><span id="toast-text"></span></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -2642,13 +2675,26 @@
     $('btn-theme-toggle').addEventListener('click', alternarTema);
     $('btn-perfil-tema').addEventListener('click', alternarTema);
     /* ---- Cambiar foto de perfil (cámara o galería, todos los roles) ---- */
-    $('btn-perfil-foto').addEventListener('click', () => {
-      const usarCamara = /Android|iPhone|iPad|Móvil|Mobile/i.test(navigator.userAgent) && confirm('¿Tomar una foto ahora?\nAceptar = cámara · Cancelar = galería');
-      $(usarCamara ? 'foto-camara' : 'foto-galeria').click();
-    });
+    function abrirPopupFoto() {
+      const prev = $('fp-preview');
+      prev.src = fotoDeUsuario(usuarioActual);
+      $('fp-estado').textContent = 'Elige cómo quieres actualizar tu foto. Se verá al instante en tu perfil y en tus viajes.';
+      $('fp-spin').classList.add('oculto');
+      $('fp-camara').disabled = false; $('fp-galeria').disabled = false;
+      $('modal-foto-perfil').classList.remove('oculto');
+    }
+    function cerrarPopupFoto() { $('modal-foto-perfil').classList.add('oculto'); }
+    $('btn-perfil-foto').addEventListener('click', abrirPopupFoto);
+    $('fp-cerrar').addEventListener('click', cerrarPopupFoto);
+    $('fp-cancelar').addEventListener('click', cerrarPopupFoto);
+    $('modal-foto-perfil').addEventListener('click', (e) => { if (e.target === $('modal-foto-perfil')) cerrarPopupFoto(); });
+    $('fp-camara').addEventListener('click', () => { $('fp-estado').textContent = 'Abriendo la cámara…'; $('foto-camara').click(); });
+    $('fp-galeria').addEventListener('click', () => { $('fp-estado').textContent = 'Abriendo tu galería…'; $('foto-galeria').click(); });
     async function procesarNuevaFoto(file) {
       if (!file || !usuarioActual) return;
-      mostrarToast('Procesando foto…');
+      $('fp-spin').classList.remove('oculto');
+      $('fp-camara').disabled = true; $('fp-galeria').disabled = true;
+      $('fp-estado').textContent = 'Procesando tu foto…';
       const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
       const c = document.createElement('canvas'); const MAX = 480;
@@ -2669,10 +2715,25 @@
         await q;
       } catch (e) {}
       usuarioActual.foto = url; guardarSesion();
-      fotoHeader.src = url; const g = $('perfil-foto-grande'); if (g) g.src = url;
+      fotoHeader.src = url;
+      const g = $('perfil-foto-grande'); if (g) g.src = url;
+      const prev = $('fp-preview'); if (prev) prev.src = url;
+      document.querySelectorAll('[data-avatar-propio]').forEach(im => { im.src = url; });
+      $('fp-spin').classList.add('oculto');
+      $('fp-estado').textContent = '¡Listo! Tu foto se actualizó en tu perfil y en tus viajes ✓';
+      $('fp-camara').disabled = false; $('fp-galeria').disabled = false;
       mostrarToast('Foto de perfil actualizada ✓');
+      setTimeout(cerrarPopupFoto, 1200);
     }
-    ['foto-camara','foto-galeria'].forEach(id => $(id).addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value=''; if (f) procesarNuevaFoto(f); }));
+    ['foto-camara','foto-galeria'].forEach(id => $(id).addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!f) { $('fp-estado').textContent = 'No seleccionaste ninguna imagen. Intenta de nuevo.'; return; }
+      procesarNuevaFoto(f).catch(() => {
+        $('fp-spin').classList.add('oculto');
+        $('fp-camara').disabled = false; $('fp-galeria').disabled = false;
+        $('fp-estado').textContent = 'No se pudo procesar esa imagen. Prueba con otra foto (JPG o PNG).';
+      });
+    }));
     /* ============================ ESTADO CONDUCTOR ============================ */
     function inicializarEstadoConductor() {
       const guardado = lsGet(K_ESTADO_CONDUCTOR);
