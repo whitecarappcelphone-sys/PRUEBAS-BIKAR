@@ -515,6 +515,7 @@
           <svg class="eye-cerrado oculto" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
         </button>
       </div>
+      <button type="button" id="btn-olvide" style="display:block;width:100%;background:none;border:0;color:var(--primary-color);font-weight:700;font-size:.78rem;cursor:pointer;padding:2px 0 10px;text-align:right;font-family:inherit">¿Olvidaste tu contraseña?</button>
       <button type="submit" id="btn-login" class="btn-main">Iniciar sesión</button>
       <button type="button" id="btn-cancelar-login" class="btn-secondary" style="margin-top:8px">Volver</button>
     </form>
@@ -944,6 +945,30 @@
     <button type="button" id="bio-check-reintentar" class="btn-secondary" style="margin-top:8px">Volver a comprobar</button>
     <button type="button" id="bio-check-copiar" class="btn-secondary" style="margin-top:8px">Copiar informe</button>
     <button type="button" id="bio-check-cerrar" class="btn-secondary" style="margin-top:8px">Cerrar</button>
+  </div>
+  <!-- RESTABLECER CONTRASEÑA (solicitud) -->
+  <div id="modal-reset" class="ui-panel oculto" role="dialog" aria-modal="true" aria-labelledby="rs-titulo">
+    <h3 class="panel-title" id="rs-titulo">Restablecer contraseña</h3>
+    <p class="panel-subtitle">Escribe tu correo o tu DNI y te enviaremos un enlace seguro para crear una nueva contraseña.</p>
+    <div class="input-group"><input type="text" id="rs-correo" placeholder="Correo o número de documento" autocomplete="username"></div>
+    <p id="rs-estado" style="font-size:.76rem;line-height:1.5;color:var(--muted-text);min-height:1.2em;margin:-4px 2px 10px"></p>
+    <button type="button" id="rs-enviar" class="btn-main">Enviar enlace</button>
+    <button type="button" id="rs-cancelar" class="btn-secondary" style="margin-top:8px">Volver</button>
+    <p class="form-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4785A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> El enlace caduca por seguridad</p>
+  </div>
+  <!-- NUEVA CONTRASEÑA (tras abrir el enlace del correo) -->
+  <div id="modal-nueva-clave" class="ui-panel oculto" role="dialog" aria-modal="true" aria-labelledby="nc-titulo">
+    <h3 class="panel-title" id="nc-titulo">Crea tu nueva contraseña</h3>
+    <p class="panel-subtitle">Escribe una contraseña nueva para tu cuenta BIKAR (mínimo 6 caracteres).</p>
+    <div class="input-group input-group-password">
+      <input type="password" id="nc-clave1" placeholder="Nueva contraseña" autocomplete="new-password">
+    </div>
+    <div class="input-group input-group-password">
+      <input type="password" id="nc-clave2" placeholder="Repite la nueva contraseña" autocomplete="new-password">
+    </div>
+    <p id="nc-estado" style="font-size:.76rem;line-height:1.5;color:var(--muted-text);min-height:1.2em;margin:-4px 2px 10px"></p>
+    <button type="button" id="nc-guardar" class="btn-main">Guardar contraseña</button>
+    <button type="button" id="nc-cancelar" class="btn-secondary" style="margin-top:8px">Cancelar</button>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -2430,6 +2455,97 @@ if (errVehiculo) {
       chkFila('prueba', ok ? 'ok' : 'fail', '8 · Prueba real de biometría', ok ? '¡Funcionó! Desde ahora se pedirá al iniciar sesión.' : 'Se canceló o falló. Reintenta; si el teléfono no muestra su diálogo, revisa que tenga huella/rostro configurado en Ajustes.');
     });
     $('bio-diagnostico').addEventListener('click', () => { cerrarModalBiometria(false); abrirBioCheck(); });
+    /* ================= RESTABLECER CONTRASEÑA ================= */
+    function urlBaseApp() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }
+    function abrirReset() {
+      const v = (loginDni.value || '').trim();
+      $('rs-correo').value = v;
+      $('rs-estado').textContent = '';
+      $('rs-enviar').disabled = false; $('rs-enviar').innerText = 'Enviar enlace';
+      modalLogin.classList.add('oculto');
+      $('modal-reset').classList.remove('oculto');
+      setTimeout(() => $('rs-correo').focus(), 80);
+    }
+    function cerrarReset(volverLogin) {
+      $('modal-reset').classList.add('oculto');
+      if (volverLogin) modalLogin.classList.remove('oculto');
+    }
+    $('btn-olvide').addEventListener('click', abrirReset);
+    $('rs-cancelar').addEventListener('click', () => cerrarReset(true));
+    $('rs-enviar').addEventListener('click', async () => {
+      const b = $('rs-enviar'), est = $('rs-estado');
+      let valor = $('rs-correo').value.trim();
+      if (!valor) { est.textContent = 'Escribe tu correo o tu DNI.'; est.style.color = '#e74c3c'; return; }
+      b.disabled = true; b.innerText = 'Enviando…';
+      est.style.color = 'var(--muted-text)'; est.textContent = 'Buscando tu cuenta…';
+      try {
+        let correo = valor;
+        if (valor.indexOf('@') < 0) {
+          const { data, error } = await supabaseClient.from('usuarios').select('email').eq('numero_documento', valor).limit(1);
+          if (error) throw error;
+          if (!data || !data.length || !data[0].email) {
+            est.style.color = '#e74c3c';
+            est.textContent = 'No encontramos una cuenta con ese documento. Prueba con tu correo.';
+            b.disabled = false; b.innerText = 'Enviar enlace'; return;
+          }
+          correo = data[0].email;
+        }
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(correo, { redirectTo: urlBaseApp() + 'index.html?reset=1' });
+        if (error) throw error;
+        est.style.color = '#4785A8';
+        est.innerHTML = '✓ Te enviamos un enlace a <b>' + correo.replace(/^(.{2}).*(@.*)$/, '$1•••$2') + '</b>. Ábrelo desde tu correo (revisa spam) y crea tu nueva contraseña.';
+        b.innerText = 'Enlace enviado ✓';
+        mostrarAlerta('Revisa tu correo: te enviamos el enlace para restablecer tu contraseña.', 'exito');
+      } catch (e) {
+        est.style.color = '#e74c3c';
+        est.textContent = 'No se pudo enviar: ' + ((e && e.message) || 'intenta de nuevo');
+        b.disabled = false; b.innerText = 'Enviar enlace';
+      }
+    });
+    function abrirNuevaClave() {
+      $('nc-clave1').value = ''; $('nc-clave2').value = '';
+      $('nc-estado').textContent = ''; $('nc-guardar').disabled = false; $('nc-guardar').innerText = 'Guardar contraseña';
+      pantallaInicio.classList.add('oculto'); modalLogin.classList.add('oculto'); modalRegistro.classList.add('oculto');
+      $('modal-nueva-clave').classList.remove('oculto');
+      setTimeout(() => $('nc-clave1').focus(), 80);
+    }
+    $('nc-cancelar').addEventListener('click', () => {
+      $('modal-nueva-clave').classList.add('oculto');
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      pantallaInicio.classList.remove('oculto');
+    });
+    $('nc-guardar').addEventListener('click', async () => {
+      const b = $('nc-guardar'), est = $('nc-estado');
+      const c1 = $('nc-clave1').value, c2 = $('nc-clave2').value;
+      if (c1.length < 6) { est.style.color = '#e74c3c'; est.textContent = 'La contraseña debe tener al menos 6 caracteres.'; return; }
+      if (c1 !== c2) { est.style.color = '#e74c3c'; est.textContent = 'Las contraseñas no coinciden.'; return; }
+      b.disabled = true; b.innerText = 'Guardando…'; est.style.color = 'var(--muted-text)'; est.textContent = 'Actualizando tu contraseña…';
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password: c1 });
+        if (error) throw error;
+        est.style.color = '#4785A8'; est.textContent = '✓ ¡Contraseña actualizada! Ya puedes iniciar sesión.';
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+        mostrarAlerta('Contraseña actualizada. Inicia sesión con tu nueva contraseña.', 'exito');
+        setTimeout(() => { $('modal-nueva-clave').classList.add('oculto'); pantallaInicio.classList.remove('oculto'); }, 1400);
+      } catch (e) {
+        est.style.color = '#e74c3c';
+        est.textContent = 'No se pudo actualizar: ' + ((e && e.message) || 'abre de nuevo el enlace del correo');
+        b.disabled = false; b.innerText = 'Guardar contraseña';
+      }
+    });
+    function detectarRecuperacion() {
+      let qs = null, hash = '';
+      try { qs = new URLSearchParams(location.search); hash = location.hash || ''; } catch (e) { return; }
+      const esRecovery = /type=recovery/.test(hash) || (qs && qs.has('reset'));
+      if (!esRecovery) return;
+      try {
+        supabaseClient.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY' || ev === 'SIGNED_IN') abrirNuevaClave(); });
+      } catch (e) {}
+      setTimeout(async () => {
+        try { const { data } = await supabaseClient.auth.getSession(); if (data && data.session) abrirNuevaClave(); } catch (e) {}
+      }, 900);
+    }
     /* ================= PUENTE ENTRE PÁGINAS ================= */
     function guardarSesion(usuario) {
       try { localStorage.setItem(LLAVE_SESION, JSON.stringify(usuario)); }
@@ -2457,7 +2573,7 @@ if (errVehiculo) {
       /* En modo diagnóstico no saltamos a la app: el panel debe poder verse */
       try {
         const q = new URLSearchParams(location.search);
-        if (q.has('bio_check') || q.has('kyc') || q.has('verificationSessionId') || localStorage.getItem('bikar_kyc_sesion') || localStorage.getItem('bikar_bloqueo_rostro')) return;
+        if (q.has('bio_check') || q.has('kyc') || q.has('reset') || /type=recovery/.test(location.hash || '') || q.has('verificationSessionId') || localStorage.getItem('bikar_kyc_sesion') || localStorage.getItem('bikar_bloqueo_rostro')) return;
       } catch (e) {}
       const sesionGuardada = localStorage.getItem(LLAVE_SESION);
       if (!sesionGuardada) return;
@@ -2469,6 +2585,7 @@ if (errVehiculo) {
     /* Apertura automática del diagnóstico: index.html?bio_check=1 */
     try { if (new URLSearchParams(location.search).has('bio_check')) abrirBioCheck(); } catch (e) {}
     try { iniciarRetornoKycSiAplica(); } catch (e) {}
+    try { detectarRecuperacion(); } catch (e) {}
   </script>
 </body>
 </html>
